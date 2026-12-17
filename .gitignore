@@ -29,3 +29,8 @@ graphify-out/
 .graphify_*
 *.graphml
 cypher.txt
+
+# Bun is the only JavaScript toolchain (AGENTS.md); other lockfiles must never be committed.
+package-lock.json
+yarn.lock
+pnpm-lock.yaml
