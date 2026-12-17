@@ -177,15 +177,38 @@ fn setup_app(app: &mut tauri::App) -> Result<(), AppSetupError> {
         workflow_daemon,
     });
 
-    let _tray = TrayIconBuilder::with_id("main_tray")
+    let tray = TrayIconBuilder::with_id("main_tray")
         .icon(app.default_window_icon().unwrap().clone())
         .tooltip(APP_NAME)
         .menu(&tray_menu)
         .on_menu_event(tray::handle_menu_event)
         .on_tray_icon_event(handle_tray_icon_event)
-        .build(app)?;
+        .build(app);
+    let _tray = handle_tray_build_result(tray)?;
 
     Ok(())
+}
+
+#[cfg(target_os = "linux")]
+fn handle_tray_build_result(
+    result: tauri::Result<tauri::tray::TrayIcon<tauri::Wry>>,
+) -> Result<Option<tauri::tray::TrayIcon<tauri::Wry>>, AppSetupError> {
+    match result {
+        Ok(tray) => Ok(Some(tray)),
+        Err(error) => {
+            // Headless sessions such as the desktop smoke have no StatusNotifier
+            // host, so the app must remain usable without a system tray icon.
+            eprintln!("Warning: failed to create the system tray icon: {error}");
+            Ok(None)
+        }
+    }
+}
+
+#[cfg(not(target_os = "linux"))]
+fn handle_tray_build_result(
+    result: tauri::Result<tauri::tray::TrayIcon<tauri::Wry>>,
+) -> Result<Option<tauri::tray::TrayIcon<tauri::Wry>>, AppSetupError> {
+    Ok(Some(result?))
 }
 
 fn handle_tray_icon_event(tray: &tauri::tray::TrayIcon, event: TrayIconEvent) {

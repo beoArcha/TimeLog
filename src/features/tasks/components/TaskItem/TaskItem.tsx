@@ -106,6 +106,7 @@ export default function TaskItem({ rootTask, state, isCondensed }: TaskItemProps
   return (
     <div
       id={`root-task-card-${rootTask.id}`}
+      data-testid={`root-task-card-${rootTask.id}`}
       className={`rounded-main padding-section border transition-all flex flex-col gap-section group/root relative overflow-hidden backdrop-blur-md ${isAnyRunning
           ? 'bg-primary/5 border-primary/40 shadow-md text-foreground'
           : 'bg-card border-border hover:border-primary/25 hover:bg-muted/50 text-foreground'

@@ -171,6 +171,7 @@ export default function ActiveTimerBanner({ state, isCondensed }: { state: GuiSt
       <AnimatePresence mode="wait">
         <AnimatedCard
           id="active-timer-banner"
+          data-testid="active-timer-banner"
           key="active"
           hoverable={false}
           initial={{ opacity: 0, y: -10 }}
@@ -263,6 +264,7 @@ export default function ActiveTimerBanner({ state, isCondensed }: { state: GuiSt
 
               <Button
                 id="stop-timer-btn"
+                data-testid="stop-timer-btn"
                 variant="destructive"
                 size="icon"
                 onClick={() => onStopTimer()}
@@ -283,6 +285,7 @@ export default function ActiveTimerBanner({ state, isCondensed }: { state: GuiSt
     <AnimatePresence mode="wait">
       <div
         id="active-timer-idle-banner"
+        data-testid="active-timer-idle-banner"
         key="idle"
         className={`backdrop-blur-md rounded-main padding-section border border-border bg-card/60 text-card-foreground shadow-xs flex flex-col ${
           isCondensed ? 'gap-section' : 'sm:flex-row items-center justify-between gap-section'

@@ -153,6 +153,7 @@ export default function ProjectHeaderCard({
       >
         <Input
           id="new-task-input"
+          data-testid="new-task-input"
           type="text"
           placeholder={tTask("EnterMainTaskName")}
           value={newTaskName}
@@ -161,6 +162,7 @@ export default function ProjectHeaderCard({
         />
         <Button
           id="add-task-btn"
+          data-testid="add-task-btn"
           type="submit"
           variant="accent"
           title={tTask("AddTask")}

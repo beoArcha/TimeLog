@@ -501,6 +501,7 @@ CI on Linux on demand only.
   phase verification card runs it once for its evidence.
 - **Acceptance:** the workflow passes on `main` when started by hand; adding the label to a PR runs it on that PR;
   `bun run test:desktop` runs the same suite locally on Linux.
+- **Done:** #172
 
 ## Group I — Documentation contract
 

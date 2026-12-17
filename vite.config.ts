@@ -90,6 +90,7 @@ export default defineConfig(() => {
         '**/node_modules/**',
         '**/dist/**',
         'tests/e2e/**',
+        'tests/desktop/**',
         '**/.{idea,git,cache,output,temp}/**',
         '**/{karma,rollup,webpack,vite,vitest}.config.*',
         '**/.stryker-tmp/**',
