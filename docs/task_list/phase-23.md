@@ -471,6 +471,7 @@ CI on Linux on demand only.
   apart and is retired. Version bumps leave docs and feature PRs.
 - **Acceptance:** a dry run on a fork or with a pre-release tag builds, tags and publishes; no workflow references the
   `release` branch; `project_metadata_standards.md` describes one versioning rule; the next real release uses it.
+- **Done:** #173
 
 ### P23-09 — IPC contract test
 

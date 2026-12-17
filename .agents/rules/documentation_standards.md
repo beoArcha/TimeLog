@@ -133,8 +133,7 @@ The task list is where a roadmap phase is executed. `docs/task_list/README.md` d
 2. **Mastermap vs Changelog Invariant**:
    - `docs/manifesto/MASTERMAP.md` is strictly an architecture and product roadmap tracking macro-phases, architectural vision, and high-level milestones. It is NEVER a changelog.
    - All release notes, bug fixes, feature additions, and behavioral changes must be recorded in `CHANGELOG.md` in standard Keep a Changelog format with explicit version suffixes on section headings (`### Added in X.Y.Z`, `### Changed in X.Y.Z`, `### Fixed in X.Y.Z`, `### Removed in X.Y.Z`). Never dump commit logs or micro-fixes into `MASTERMAP.md`.
-3. **Main Branch Even Minor Version Invariant**:
-   - On the `main` branch, the minor version number is ALWAYS EVEN (e.g. `1.8.x` -> `1.10.0`, `1.12.0`). Odd minor versions are reserved for development/feature branches.
+3. **Versioning**: one versioning rule lives in [`project_metadata_standards.md`](project_metadata_standards.md#41-releases-and-versioning); releases are tags on `main`, and version bumps do not travel in documentation or feature pull requests.
 4. **Synchronous Updates**:
    - Whenever a change touches contracts, exit codes, architecture layers, CLI flags, or roadmap status, update the corresponding manifesto document in the **same commit**.
 5. **Hierarchy of Truth**: the precedence order is defined once, in [`AGENTS.md`](../../AGENTS.md); never resolve contradictions silently, report them to the user.

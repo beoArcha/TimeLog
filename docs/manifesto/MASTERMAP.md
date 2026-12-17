@@ -108,7 +108,7 @@ Phases 1–22 are delivered and summarized below. Phases 23 onward are the roadm
 
 The phases follow the logical order of the work, not strictly the delivery order: a few items were delivered ahead of their phase (marked *delivered early*) and a few were moved to a later phase where they share code with it (marked *moved*). The program spans Phases 19–22 and 29–33. On 2026-11-14 the Stabilization & Flow Program (Phases 23–28) was inserted between them, because fixing defects and flow comes before new formats and features; the open items of Phases 20 and 22 moved into it.
 
-**Release gate (`1.16.0`):** Phases 19–33 complete; a pre-release audit of the report and envelope contracts; `CLI.md`, `ENGINEERING.md`, `README.md`, the user guide, the wiki and `CHANGELOG.md` updated; version bumped to `1.16.0` through `metadata.json`.
+**Release gate (`1.16.0`):** Phases 19–33 complete; a pre-release audit of the report and envelope contracts; `CLI.md`, `ENGINEERING.md`, `README.md`, the user guide, the wiki and `CHANGELOG.md` updated; version `1.16.0` set once by the `Release` workflow on `main` and published as tag `app-v1.16.0`.
 
 ---
 
