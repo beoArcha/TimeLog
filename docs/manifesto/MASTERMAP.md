@@ -499,7 +499,24 @@ The phases follow the logical order of the work, not strictly the delivery order
 - [ ] **Alt+Digit Follows the Visible Tabs** ([FLOW-04](../reviews/ui-ux-flow-audit-2026-11/README.md#wave-1--wrong-data-and-blocked-users)): Shortcuts map to the tab list the runtime actually shows. [C-01](../reviews/ui-ux-flow-audit-2026-11/audit-c-settings-and-tab-currency.md#c-01--p1--interaction--dead-end--alt3-lands-on-a-hidden-tab-blank-content-no-tab-selected--prior-expa2out-a-alt3-hidden-db).
 - [ ] **Keyboard-Operable Sidebar** ([FLOW-03](../reviews/ui-ux-flow-audit-2026-11/README.md#wave-1--wrong-data-and-blocked-users)): Project rows are focusable and selectable, Tab no longer stops on invisible controls, the action cluster stops taking row width, the edit button has a name. [A-19](../reviews/ui-ux-flow-audit-2026-11/audit-a-tasks-and-shell.md#a-19--p0-a11y-blocks-keyboard-only--a11y--interaction-cost--projects-cannot-be-selected-with-the-keyboard-sidebar-tab-order-is-28-invisible-stops), [A-01](../reviews/ui-ux-flow-audit-2026-11/audit-a-tasks-and-shell.md#a-01--p1--visual--data-correctness--sidebar-project-rows-show-a-1-character-description-line--c-cr), [A-34](../reviews/ui-ux-flow-audit-2026-11/audit-a-tasks-and-shell.md#a-34--p2--sense-of-solution--project-row-shows-hover-only-editarchivereorder-controls-and-double-click-to-rename-and-a-separate-edit-dialog-three-ways-to-edit-one-name-none-discoverable-without-hover), [B-16](../reviews/ui-ux-flow-audit-2026-11/audit-b-reports.md#b-16-p1-a11y--interaction-cost-keyboard-40-tab-stops-from-the-tab-bar-before-the-reports-first-button-donut-slices-are-not-keyboard-reachable). Runs after the sidebar multi-select, which changes the same rows.
 
-**Phase Gate:** The e2e and Vitest suites pass locally and in CI without raised timeouts. For one seeded dataset, every report period and scope (one project, several, all; with and without a tag filter) gives the same totals in the cards, charts, billing, log list, `oxy report` and `oxy today`, in both engines; `oxy log add` and the GUI reject the same overlapping entry; a keyboard-only run of the Tasks flow never stops the timer by accident; `oxy config ls --json` and the in-app terminal history contain no token; the hands-on CLI session replays without LOG-01..LOG-04, TIM-01, TIM-02, SUB-01 and SUB-05.
+#### Group H — Delivery Pipeline
+
+Owner decisions of 2026-12-17 from the [process review](../reviews/process-review-2026-12/README.md). Cards in [`phase-23.md`](../task_list/phase-23.md#group-h--delivery-pipeline).
+
+- [ ] **Codacy Configured and Required** (P23-04, P23-05): Codacy checks markdown, lockfiles and code with a project configuration, and `main` accepts changes only through a pull request whose PR Gate and Codacy checks are green.
+- [ ] **One Verification Ladder** (P23-06, P23-07): bindings drift fails the gate, `bun run verify` replaces the `;`-chained scripts, and PR, `main` and release run one reusable workflow at increasing levels, with the full Playwright suite on `main`.
+- [ ] **Releases Tagged from `main`** (P23-08): the `release` branch, the promotion and the backport workflows are retired.
+- [ ] **Desktop Coverage** (P23-09, P23-10): a static IPC contract test on every PR, and a desktop smoke with `tauri-driver` on Linux, started on demand.
+
+#### Group I — Documentation Contract
+
+Cards in [`phase-23.md`](../task_list/phase-23.md#group-i--documentation-contract).
+
+- [ ] **One Document for Every Number** (P23-03): every limit the project holds itself to lives in `LIMITS.md`; tests read it and other documents link to it.
+- [ ] **Validated Contract** (P23-11): `docs:validate` covers `AGENTS.md`, `CLAUDE.md`, the rules, the task list and the reviews, the `enforced:` markers and the phase file shape.
+- [ ] **Rules, Manifesto and Roadmap Cleanup** (P23-12, P23-13, P23-14): one home per fact, a short always-loaded rules core, a manifesto for people, and a roadmap that keeps goals and gates while the task list keeps status.
+
+**Phase Gate:** The e2e and Vitest suites pass locally and in CI without raised timeouts. For one seeded dataset, every report period and scope (one project, several, all; with and without a tag filter) gives the same totals in the cards, charts, billing, log list, `oxy report` and `oxy today`, in both engines; `oxy log add` and the GUI reject the same overlapping entry; a keyboard-only run of the Tasks flow never stops the timer by accident; `oxy config ls --json` and the in-app terminal history contain no token; the hands-on CLI session replays without LOG-01..LOG-04, TIM-01, TIM-02, SUB-01 and SUB-05. `main` accepts changes only through a pull request whose PR Gate and Codacy checks are green; PR, `main` and release run one verification ladder; a release is a tag on `main`; the desktop smoke passes on demand; every number the project holds itself to is stated once, in `LIMITS.md`.
 
 ---
 
