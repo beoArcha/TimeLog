@@ -1,0 +1,73 @@
+{
+  "exempt": [
+    "*.json",
+    "*.toml",
+    "*.yaml",
+    "*.yml",
+    "*.svg",
+    "*.md",
+    "*.css",
+    "*.lock",
+    "package-lock.json",
+    "pnpm-lock.yaml",
+    "yarn.lock",
+    "bun.lock",
+    "bun.lockb",
+    "src/bindings/**",
+    "tests/shared/fixtures/**",
+    "node_modules/**",
+    "**/node_modules/**",
+    "target/**",
+    "src-tauri/target/**",
+    "dist/**",
+    "coverage/**",
+    "graphify-out/**",
+    ".stryker-tmp/**",
+    ".stryker-sandbox/**",
+    "reports/**"
+  ],
+  "downgrades": [
+    {
+      "path": "src/features/db-explorer/components/DataTableViewer.tsx",
+      "ceiling": 758,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Table view combines column setup, row rendering and inline editing; decomposition is pending a follow-up card."
+    },
+    {
+      "path": "src/features/projects/components/ProjectFormFields.tsx",
+      "ceiling": 697,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Project form fields bundle every field group; split by field group in a follow-up card."
+    },
+    {
+      "path": "src/common/utils/timeFormat.ts",
+      "ceiling": 632,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Shared time formatting helpers still live in one module; split by formatting concern in a follow-up card."
+    },
+    {
+      "path": "src/components/ReportLogEditModal.tsx",
+      "ceiling": 604,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Report log edit modal mixes form state and validation; extract hooks and sections in a follow-up card."
+    },
+    {
+      "path": "tests/architecture/unit/jsx-walker.test.ts",
+      "ceiling": 1496,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "JSX walker unit suite covers every walker node kind; split into focused fixture suites in a follow-up card."
+    },
+    {
+      "path": "tests/unit/components/ReportLogEditModal.test.tsx",
+      "ceiling": 1187,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Component test covers every modal interaction; split by behavior group in a follow-up card."
+    },
+    {
+      "path": "tests/unit/features/reports/components/StackedBarActivityChart.test.tsx",
+      "ceiling": 940,
+      "card": "TBD (Phase 24 planning)",
+      "reason": "Chart test covers layout, tooltip and data-shape cases; split into focused test files in a follow-up card."
+    }
+  ]
+}
