@@ -165,6 +165,11 @@ Items from the orchestration thread and the two plans that are not defects. Item
 | OD-9 | `-q` for read commands: `status` prints active task IDs, `today` the total seconds, `doctor` nothing on success? | as proposed / suppress all output | MCH-01, CLIX-27 |
 | OD-10 | Sandbox parity: patch the mirrors in Phase 27, or pull the Engine delegation (new Phase 34 C) forward for timer ops and metrics? | delegate (recommended for SBX-04, SBX-07) / patch | SBX-04, SBX-07, CLIX-37, CLIX-40 |
 
+**Answered 2026-12-17:** OD-1: outside a TTY `log rm` requires `--yes`/`-y` (or machine mode), otherwise exit 2.
+OD-2: an archived task cannot be started; archiving closes the task; restoring from the archive and undoing a deletion
+come later (Phase 25). OD-3: a default currency always exists, so a rate never resolves without one; legacy rows are
+not migrated before the compatibility break around Phase 27; storing the currency with billed data is still open.
+
 ## Works well - keep
 
 - Exit codes are consistent between human and JSON mode for the main classes (2 syntax, 3 storage, 4 entity, 5 engine, 1 business).
