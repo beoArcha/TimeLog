@@ -1,13 +1,14 @@
 import ts from 'typescript';
 import { ArchitectureRule, ModuleGraph, RuleViolation } from '../core/types';
 import { SourceCache, parseSource } from '../core/source-cache';
+import { readLimits } from '../../shared/limits';
 
 export interface MaxNestedIfsOptions {
   maxDepth?: number;
   allowlist?: Set<string> | string[];
 }
 
-export const MAX_ALLOWED_IF_DEPTH = 2;
+export const MAX_ALLOWED_IF_DEPTH = readLimits().require('ifs.max-depth');
 
 export const NESTED_IFS_MIGRATION_ALLOWLIST = new Set<string>();
 
@@ -19,7 +20,7 @@ export const NESTED_IFS_MIGRATION_ALLOWLIST = new Set<string>();
 export class MaxNestedIfsRule implements ArchitectureRule<MaxNestedIfsOptions> {
   public readonly name = 'max-nested-ifs';
   public readonly description =
-    'Forbids nesting if statements 3 or more levels deep (Rule of 3 Ifs: depth >= 3 triggers failure).';
+    `Forbids nesting if statements more than ${MAX_ALLOWED_IF_DEPTH} levels deep (Rule of 3 Ifs: depth > ${MAX_ALLOWED_IF_DEPTH} triggers failure).`;
 
   public check(graph: ModuleGraph, options?: MaxNestedIfsOptions): RuleViolation[] {
     const maxDepth = options?.maxDepth ?? MAX_ALLOWED_IF_DEPTH;

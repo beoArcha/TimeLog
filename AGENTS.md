@@ -71,7 +71,7 @@ Bun is the only JavaScript toolchain. Never use `npm`, `npx`, `yarn` or `pnpm`, 
 | Rust architecture tests | `bun run test:arch:rust` |
 | E2E (Playwright) | `bun run test:e2e` |
 | Regenerate TS bindings | `cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing` |
-| Vitest under parallel Cargo load | `bun run test -- --maxWorkers=50%` |
+| Vitest under parallel Cargo load | `bun run test -- --maxWorkers=50%` (see [Test timeouts](docs/manifesto/LIMITS.md#test-timeouts)) |
 | Graphify build / update / diagnose | `bun run graphify:build`, `bun run graphify:update`, `bun run graphify:diagnose` |
 | Graphify report / visualization | `bun run graphify:report`, `bun run graphify:viz` |
 
@@ -112,7 +112,7 @@ Rules marked *(enforced)* fail the build automatically; the test name points to 
 9. TypeScript: no `any`, no `@ts-ignore` / `@ts-expect-error` to silence errors, no duplicated types (reuse `src/bindings/`).
 10. Rust: no `String`, `Box<dyn Error>`, `()` or `anyhow` error types; use `thiserror` domain enums. *(enforced: `error_handling_test.rs`)*
 11. Code, comments, test names and test IDs are in English.
-12. Maximum nested `if` depth is 2. 3 or more nested `if` statements are forbidden across both TypeScript and Rust (Rule of 3 Ifs: depth >= 3 triggers failure). *(enforced: `max-nested-ifs` arch tests, Rust `max_nested_ifs_test`)*
+12. Maximum nested `if` depth follows [Nested if depth](docs/manifesto/LIMITS.md#nested-if-depth); deeper nesting is forbidden across both TypeScript and Rust (Rule of 3 Ifs). *(enforced: `max-nested-ifs` arch tests, Rust `max_nested_ifs_test`)*
 
 ---
 
@@ -139,7 +139,7 @@ When `graphify-out/` or the Graphify MCP server is available, assistants MUST ap
 - `get_pr_impact` & `triage_prs`: Evaluate blast radius and cross-boundary ripple effects before opening or reviewing PRs.
 
 When to use:
-- **PR decomposition & sizing**: breaking large changes into bite-sized (100–300 LOC) PR chains along natural community boundaries.
+- **PR decomposition & sizing**: breaking large changes into bite-sized PR chains within the [Pull request size](docs/manifesto/LIMITS.md#pull-request-size) limits along natural community boundaries.
 - **Layer relationship auditing**: verifying that changes adhere to Clean Architecture without crossing unauthorized layer boundaries.
 - **Impact analysis**: tracing callers and consumers before altering public signatures, domain types, or commands.
 - **Pre-change dependency inspection**: evaluating ripple effects before adding dependencies or refactoring.

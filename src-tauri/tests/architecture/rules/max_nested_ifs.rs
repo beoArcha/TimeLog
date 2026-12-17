@@ -3,12 +3,6 @@ use std::collections::HashSet;
 use std::fs;
 use std::path::Path;
 
-/// Maximum allowable nested `if` statement depth across the entire native Rust codebase.
-/// Depth 1: `if a {`
-/// Depth 2: `  if b {`
-/// Depth 3: `    if c {` -> Architectural violation!
-pub const MAX_ALLOWED_IF_DEPTH: usize = 2;
-
 /// Architectural Rule: Rule of 3 Nested Ifs.
 /// Enforces cyclomatic simplicity and prevents deep arrow anti-patterns
 /// by rejecting if statements nested 3 or more levels deep.

@@ -3,11 +3,10 @@ pub mod exporter_isolation;
 pub mod forbidden_dependencies;
 pub mod generic_errors;
 pub mod helpers;
+pub mod limits;
 pub mod max_nested_ifs;
 pub mod sql_isolation;
 pub mod tauri_isolation;
-
-pub use max_nested_ifs::{scan_nested_ifs, MAX_ALLOWED_IF_DEPTH};
 
 use crate::architecture::dependency_graph::ModuleGraph;
 use std::path::PathBuf;

@@ -523,6 +523,7 @@ CI on Linux on demand only.
     Dated records (`docs/reviews/`, `CHANGELOG.md`) keep the numbers they recorded.
 - **Acceptance:** `LIMITS.md` exists and every listed consumer reads from it or links to it; changing one value in
   `LIMITS.md` changes the behavior of the test that enforces it; P23-11 finds no limit written elsewhere.
+- **Done:** #171
 
 ### P23-11 — `docs:validate` covers the contract
 
