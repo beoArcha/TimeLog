@@ -6,12 +6,13 @@ Rules for writing, structuring, and maintaining Markdown documentation in oXyFlo
 
 ## 1. Documentation Taxonomy & Boundaries
 
-All documentation belongs to one of four clear tiers:
+All documentation belongs to one of these tiers:
 
 | Tier | Location | Scope & Purpose | Precedence & Rules |
 | :--- | :--- | :--- | :--- |
 | **Analytical Artifacts** | Artifact dir / root | Discovery, root cause analysis, flow mapping, evidence gathering | Source of truth for planning; strictly factual and code-backed. |
 | **Implementation Plans** | Artifact dir | Step-by-step phased execution plans, task registers, test strategies | Planning stage only; strictly NO code/test modifications during planning. |
+| **Task List** | `docs/task_list/` | One card per task, one file per roadmap phase (`phase-<N>.md`), index and status in `README.md` | Execution record: what is being done, by whom, in what order. Wins over `MASTERMAP.md` on task status; see section 4.4. |
 | **Manifesto Specifications** | `docs/manifesto/` | Canonical system specifications (`ENGINEERING.md`, `CLI.md`, etc.) and roadmap (`MASTERMAP.md`) | Describes what the code does NOW; `MASTERMAP.md` is the high-level roadmap/plan, NOT a changelog. |
 | **Release Changelog** | `CHANGELOG.md` | User-facing release notes adhering to Keep a Changelog & SemVer | Historical record of delivered features, fixes, and changes per version; release section headings must always include the version suffix (e.g., `### Added in X.Y.Z`, `### Changed in X.Y.Z`, `### Fixed in X.Y.Z`, `### Removed in X.Y.Z`). |
 | **Public Wiki** | `docs/wiki/` | Multilingual user guide (`en`, `pl`, `de`, `es`, `fr`, `pt-br`) for GitHub Pages | User perspective; synchronized across all 6 locales; Docsify-compliant. |
@@ -77,7 +78,7 @@ Every implementation or refactoring plan must include:
 3. **Target State**: Concrete architectural state and module responsibilities after execution.
 4. **Architectural Decisions**: Choices, constraints, trade-offs, and explicit assumptions.
 5. **Implementation Phases**: Logical vertical slices with dependencies, subphases, and reviewer gates.
-6. **Task Register**: Granular task cards with:
+6. **Task Register**: Granular task cards. For a roadmap phase the register is the phase file in `docs/task_list/` (section 4.4), not a copy inside the plan. Each card has:
    - Unique ID (e.g., `REF-001`, `TASK-001`);
    - Problem & concrete evidence (files, lines);
    - Expected target state;
@@ -95,7 +96,20 @@ Every implementation or refactoring plan must include:
 ### 4.3. Invariants During Planning
 - **Planning stage only**: NEVER modify code, tests, configs, or project documentation during planning.
 - **No speculative names**: Do not invent hypothetical filenames or abstractions not yet validated.
-- **Frozen reference**: Once approved by the user, the plan artifact is a frozen contract. Do not edit or tick/untick checkboxes during phase execution.
+- **Frozen reference**: Once approved by the user, the plan artifact is a frozen contract. Do not edit or tick/untick checkboxes during phase execution. Progress is tracked in the task list (section 4.4).
+
+### 4.4. Task List (`docs/task_list/`)
+
+The task list is where a roadmap phase is executed. `docs/task_list/README.md` defines the card format, roles, statuses and the Index; this section states the rules agents must follow.
+
+- **One file per phase**: `docs/task_list/phase-<N>.md`. The phase goal and its gate come from `MASTERMAP.md`; the file holds the cards.
+- **Card IDs**: keep existing work-package IDs (`FLOW-xx`, `CLIX-xx` from `docs/reviews/`); new cards use `P<N>-<nn>`. IDs are never reused or renumbered.
+- **Groups, not hierarchy**: cards sit in lettered groups (`Group A`, `Group B`, ...). A letter names a cohesive work area; it says nothing about order or priority. Order comes only from the dependency schema.
+- **Manual verification card**: the last card of every phase is `P<N>-90`, owned by an agent, in `Group Z`. It runs the phase's flows for real (MCP browser tools, the compiled `oxy` binary, real SQLite files) and stores evidence in `docs/reviews/phase-<N>-gate-<yyyy-mm>/`. It depends on every other card in the phase. See `testing_standards.md` section 13.
+- **Dependency schema**: every phase file ends with a Mermaid graph and a lanes table. Solid edges are real dependencies; dotted edges serialize cards that share a file. Lanes say what can run in parallel and in which order.
+- **"Depends on" lists real dependencies only**: shared-file serialization belongs in the schema, not in the card.
+- **Status updates travel with the work**: the PR that delivers a card updates its Index row and adds a `Done:` line with the PR number to the card. Do not batch status updates into a separate PR.
+- **Precedence**: on task status the task list wins over `MASTERMAP.md`; on goals and scope `MASTERMAP.md` wins. Report a conflict instead of picking one.
 
 ---
 

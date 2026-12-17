@@ -130,7 +130,7 @@ A worker must not be marked Completed based only on a progress message. Main req
 
 ### 2.5. Task Registry, Active Backlog and Worker Pull Model
 
-Main maintains one authoritative task registry and active task backlog for the duration of the run. It may be a concise table in the main working context or a project artifact when persistence is needed. At minimum, record:
+Main maintains one authoritative task registry and active task backlog for the duration of the run. For a roadmap phase the registry is `docs/task_list/` (`documentation_standards.md` section 4.4): cards hold goal, dependencies and file ownership, the Index holds status, and the phase schema holds lanes and ordering. Run-only details (worker, workspace, review outcome) may stay in Main's working context. For work outside a roadmap phase, a concise table in the main working context or a project artifact is enough. At minimum, record:
 
 | Field | Required information |
 |---|---|
@@ -157,7 +157,7 @@ To maximize automation and eliminate orchestrator bottlenecks, execution follows
 
 - Each file has one active writer by default. Main assigns non-overlapping file ownership before parallel execution.
 - Shared contracts, central exports, lockfiles, generated files, and configuration files are treated as conflict-sensitive resources.
-- If two tasks need the same file, Main must either serialize those tasks, split ownership by clearly non-overlapping regions with an explicit coordination protocol, or assign the shared-file change to one worker.
+- If two tasks need the same file, Main must either serialize those tasks (a dotted edge in the phase schema), split ownership by clearly non-overlapping regions with an explicit coordination protocol, or assign the shared-file change to one worker.
 - A worker must request a scope change before modifying a file outside its brief. Main updates the registry and informs affected workers before approving the change.
 - Workers communicate task findings and blockers to Main, not directly to other workers as a substitute for Main's coordination.
 - Main broadcasts only the decisions and interface changes that affected workers need; it avoids unnecessary cross-worker chatter.
@@ -168,6 +168,7 @@ To maximize automation and eliminate orchestrator bottlenecks, execution follows
 
 Branches and pull requests must carry durable technical and business meaning. Arbitrary sequential markers (e.g. `phase-1`, `phase-2`, `step-3`, `subphase-1.1`) are **strictly prohibited** in branch names.
 
+- Task card IDs (`CLIX-05`, `FLOW-02`, `P23-01`) are durable and allowed: `<type>/<ID>-<slug>`, e.g. `fix/CLIX-05-log-rm-requires-yes`.
 - ❌ **Forbidden**: `feat/ds-phase-1-cleanup`, `fix/phase-2-fixes`, `refactor/phase-3`
 - ✅ **Required**:
   - `feat/ui-primitives-standardization`
