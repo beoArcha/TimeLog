@@ -77,4 +77,4 @@ Each row in a table is a `key -> value` pair: `Key | Value | Unit | Applies to |
 
 | Key | Value | Unit | Applies to | Why | Enforced by |
 | --- | --- | --- | --- | --- | --- |
-| `rules.core.max-lines` | 300 | lines | Always-loaded rules core | A short core keeps the always-on contract readable in context | planned (P23-12, P23-11) |
+| `rules.core.max-lines` | 300 | lines | Always-loaded rules core (`AGENTS.md`) | A short core keeps the always-on contract readable in context | planned (P23-11) |

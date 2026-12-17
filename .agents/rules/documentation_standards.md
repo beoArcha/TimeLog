@@ -125,8 +125,7 @@ The task list is where a roadmap phase is executed. `docs/task_list/README.md` d
    - On the `main` branch, the minor version number is ALWAYS EVEN (e.g. `1.8.x` -> `1.10.0`, `1.12.0`). Odd minor versions are reserved for development/feature branches.
 4. **Synchronous Updates**:
    - Whenever a change touches contracts, exit codes, architecture layers, CLI flags, or roadmap status, update the corresponding manifesto document in the **same commit**.
-5. **Hierarchy of Truth**:
-   - In case of discrepancy: `AGENTS.md` → `.agents/rules/*` → `docs/manifesto/*` → other docs. Never resolve contradictions silently; report them to the user.
+5. **Hierarchy of Truth**: the precedence order is defined once, in [`AGENTS.md`](../../AGENTS.md); never resolve contradictions silently, report them to the user.
 
 ---
 

@@ -77,16 +77,9 @@ Statuses: `DRAFT` (the orchestrator finalizes it before dispatch), `TODO`, `IN P
 
 ## Rules for every phase file
 
-- **Groups, not a hierarchy.** The letters A, B, C… name groups of related cards. A letter says nothing about order or
-  priority; Group D may finish before Group C. Order comes only from **Depends on**, **Shared files** and the
-  dependency schema.
-- **The last card is the manual verification card** (`P<phase>-90`). It depends on every other card of the phase. An
-  agent runs it, not the user: MCP browser tools against the browser runtime, the real `oxy` binary in a shell, the
-  in-app terminal, screenshots and transcripts. The evidence is committed under
-  `docs/reviews/phase-<N>-gate-<yyyy-mm>/` with relative links and no machine-specific paths. The user signs off on
-  that evidence; the phase is done when the card is `DONE`.
-- **The file ends with a dependency schema**: a Mermaid graph of every card with its dependency edges, followed by a
-  table of lanes that says what runs in parallel and what waits for what.
+The rules every phase file follows (groups, the `P<N>-90` manual verification card, the dependency schema with its
+lanes table, status updates travelling with the work) live once, in
+[`documentation_standards.md` section 4.4](../../.agents/rules/documentation_standards.md#44-task-list-docstask_list).
 
 ## Index
 
@@ -128,7 +121,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | P23-10 | H | Desktop smoke on Linux, on demand | Medium | — | TODO |
 | P23-03 | I | One document for every number | Medium | — | DONE |
 | P23-11 | I | `docs:validate` covers the contract | Small | P23-03, P23-12 | TODO |
-| P23-12 | I | Rules: one home per fact, two layers | Medium | — | TODO |
+| P23-12 | I | Rules: one home per fact, two layers | Medium | — | DONE |
 | P23-13 | I | Manifesto for people | Medium | — | DONE |
 | P23-14 | I | Slim roadmap | Medium | — | TODO |
 | P23-90 | Z | Phase 23 manual verification by an agent | Orchestrator | all cards above | TODO |

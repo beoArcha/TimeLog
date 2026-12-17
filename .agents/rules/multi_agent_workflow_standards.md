@@ -1,10 +1,11 @@
 ---
-trigger: always_on
+trigger: model_decision
+description: Orchestration of several agents: task queue, delegation briefs, PR chaining, integration and evidence-based review. Read when delegating work.
 ---
 
 # Multi-Agent Development Workflow Standards
 
-How AI orchestrators and specialist subagents collaborate, delegate tasks, manage semantic git branches, preserve focused development commits, enforce squash-merge results, and ensure quality gates in oXyFlow.
+How AI orchestrators and specialist subagents collaborate, delegate tasks, manage semantic git branches, preserve focused development commits, and ensure quality gates in oXyFlow.
 
 ## 0. Rules Are Requirements
 
@@ -187,14 +188,13 @@ Pull Requests must be small, cohesive, and easily auditable by both humans and a
    - When a requested feature, implementation plan, or remediation phase is estimated to exceed the [PR ceiling](../../docs/manifesto/LIMITS.md#pull-request-size) or spans multiple architectural layers (e.g., Domain/Engine vs UI vs Exporters), Main **MUST proactively suggest decomposing it into smaller, focused PRs** before implementation begins.
    - Do not produce monolithic mega-PRs. A clean sequence of smaller PRs guarantees fast CI runs, simplified conflict resolution, and zero cognitive overload during review.
 
-### 3.3. PR Commit Discipline & Single-Commit Squash Result
+### 3.3. PR Commit Discipline
 
-A pull request must contribute **exactly one commit to the target branch** after merge. This enforces clean, bisectable history on `main` while maintaining clear auditability during code review:
+Commit messages, review-fix commits, the squash merge and the section-PR exception are defined once, in [`development_workflow_standards.md` section 2.7](development_workflow_standards.md#27-git-commits-and-pull-request-history). Multi-agent additions:
 
-1. **Initial PR Creation (Exactly 1 Initial Commit)**: When opening a PR on GitHub, the branch must contain **exactly 1 initial commit** representing the baseline implementation. Do not open PRs with messy work-in-progress commit histories.
-2. **Review Fixes (Separate Atomic Commits)**: When code review requests changes (e.g. FIX-01, FIX-02), all fixes must be pushed as **separate, descriptive commits** (e.g. `fix(cli): prevent swallowing SQLite errors (FIX-01)`). **Never amend, rebase, or squash commits during active PR review** — keeping review fixes separate is required so human and automated reviewers can easily verify incremental corrections.
-3. **PR Title**: PR title follows Conventional Commits with a clear scope and imperative mood (e.g., `feat(reports): add tag filtering support`).
-4. **Final Integration (Squash and Merge)**: Once all checks pass and explicit human approval is received, the PR is merged into `main` exclusively via **Squash and merge**. The resulting single commit on `main` summarizes the entire PR scope.
+1. **Initial PR Creation**: a PR opens with exactly one initial commit representing the baseline implementation, not a work-in-progress history.
+2. **Review Fixes**: fixes requested in review (FIX-01, FIX-02, ...) are pushed as separate, descriptive commits (e.g. `fix(cli): prevent swallowing SQLite errors (FIX-01)`) and are never amended into earlier commits during active review. In a section PR the user asked for, fixes are folded into the card's commit before the PR opens instead.
+3. **PR Title**: Conventional Commits with a clear scope and imperative mood (e.g. `feat(reports): add tag filtering support`).
 
 ### 3.4. PR Chaining Architecture & Concurrency Discipline
 
@@ -211,18 +211,16 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
      > **PR Chain**: [PR #55 (Base: main)] ➔ **PR #56 (Current, Base: feat/pr-55)** ➔ [PR #57 (Base: feat/pr-56)]
      ```
 3. **Smooth Downstream Retargeting upon Merge**:
-   - As soon as `PR A` is squash-merged into `main`:
+   - As soon as `PR A` is merged into `main`:
      - Main rebases `branch-B` onto `origin/main`.
      - Main retargets `PR B` base branch to `main` via GitHub API or web interface.
      - Worker capacity is recycled immediately for the next queued item.
 4. **Independent Work Branches from Main**:
    - Independent tasks must always branch directly from `main`. Never chain PRs unless an unavoidable code or contract dependency exists.
 
-### 3.5. Evidence-Based PR Descriptions & Prohibition of Self-Assessment Ratings
+### 3.5. Evidence-Based PR Descriptions
 
-1. **Strict Prohibition of Self-Assessment Ratings ("10/10" Ban)**:
-   - Writing *"10/10 własnej recenzji"*, *"ocena 10/10"*, *"100% doskonałość"*, *"perfekcyjne wykonanie"*, or any arbitrary subjective score in PR descriptions, commit messages, or review summaries is **strictly forbidden**.
-   - Self-assigned scores are inherently biased, untruthful, and violate reporting integrity.
+1. **No self-assessment ratings**: the ban is defined in [`documentation_standards.md` section 2.5](documentation_standards.md#25-prohibition-of-self-assessment-ratings-in-prs--reviews).
 2. **Evidence-Based Reporting Contract**:
    Every PR description and review report must be strictly factual and evidence-based, containing:
    - **Business Context & Problem (WHY)**: Direct reference to the issue or plan phase.
@@ -243,7 +241,7 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
 - Main defines the branch strategy before dispatch and records it in the task registry.
 - A worker with a dedicated task branch must not push to another worker's branch or to `main`.
 - For independently releasable tasks, each worker branch may become its own PR after Main's review.
-- For tasks contributing to one logical change, workers use separate task branches/workspaces. Main owns the integration branch, incorporates only reviewed commits while preserving meaningful commit boundaries, resolves integration conflicts, runs integration verification, and opens the PR. The PR is squash-merged only after review and explicit user approval.
+- For tasks contributing to one logical change, workers use separate task branches/workspaces. Main owns the integration branch, incorporates only reviewed commits while preserving meaningful commit boundaries, resolves integration conflicts, runs integration verification, and opens the PR. The PR is merged only after review and explicit user approval, using the merge method of [`development_workflow_standards.md` section 2.7](development_workflow_standards.md#27-git-commits-and-pull-request-history).
 - Main must not cherry-pick or merge an unreviewed worker result into the integration branch.
 - If the host environment cannot provide isolated workspaces/branches, Main must serialize conflicting tasks or stop and explain the limitation; it must not claim isolation that does not exist.
 
@@ -258,15 +256,12 @@ When delegating a task to a worker, Main must provide an explicit **Task Brief**
 5. **Dependencies**: Required outputs or decisions from other tasks; state "none" when independent.
 6. **Permitted File Scope**: Explicit list of files and directories the worker is authorized to create or modify, plus protected/shared files it must not touch.
 7. **Architectural Invariants**:
-   - Zero raw HTML form/table tags outside `src/components/ui/` (`no-raw-html-primitives`).
-   - Zero theme branching or hardcoded color classes (`no-inline-theme-ternaries`).
-   - All user-facing strings use `translate(...)` and cover every locale defined in the current project localization contract.
-   - Maximum nested `if` depth follows [Nested if depth](../../docs/manifesto/LIMITS.md#nested-if-depth) (`max-nested-ifs`).
+   - The [non-negotiable rules in `AGENTS.md`](../../AGENTS.md#non-negotiable-rules), quoted by number when they apply to the task.
    - LOC thresholds and exception handling follow [File length](../../docs/manifesto/LIMITS.md#file-length) and `.agents/rules/code_quality_standards.md` (warnings require review; errors require an explicitly reviewed exception).
    - Error handling follows the frontend/backend engineering standards and preserves the distinction between expected domain outcomes, missing data and operational failures.
    - Test structure and architecture enforcement follow `.agents/rules/testing_standards.md`.
 8. **Exact Verification Commands**: Specific test suites and linters required for green status.
-9. **Commit Message Format**: Commit messages follow the project's Conventional Commits convention. The final squash commit message must describe the complete PR.
+9. **Commit Message Format**: as defined in [`development_workflow_standards.md` section 2.7](development_workflow_standards.md#27-git-commits-and-pull-request-history).
 10. **Reporting Contract**: Required completion report fields and the channel/session for reporting blockers to Main.
 
 ### 4.1. Task Decomposition and Assignment
@@ -326,11 +321,11 @@ Workers must never invent requirements, create speculative fallbacks, or bypass 
 2. **Main Cross-Review**: Main inspects each worker diff against its base, validates file ownership and architecture boundaries, checks the completion report, and verifies the required test evidence. A worker's self-review does not replace Main's review.
 3. **Integration Gate**: Main integrates only reviewed work, resolves conflicts, checks cross-task contracts, and runs the required integration-level tests, type checks, and linting. If integration fails, Main identifies the responsible change and returns a bounded correction task to its owner.
 4. **User Review Gate**:
-   - Main links the PR and presents the planned squash commit message, technical summary, and verification evidence.
+   - Main links the PR and presents the planned commit message(s), technical summary, and verification evidence.
    - Main lists any remaining risks or skipped checks.
    - Main **STOPS completely** and awaits explicit user approval.
-5. **Merge & Progression**: Only upon explicit user sign-off does Main squash-merge the PR into `main`, producing exactly one target-branch commit. Dependent work may then branch from the updated `main`. Independent work may continue in parallel only when its branch and file ownership remain valid.
-6. **Non-Testable & Documentation Verification Scope**: When a task or PR touches solely non-executable files (`docs/**`, `.agents/**`, `*.md`, `*.mdx`, `.markdownlint*`), running compilation, typecheck, and application test suites (Vitest, Cargo, E2E) is strictly bypassed. Verification is scoped exclusively to documentation integrity (`bun run docs:validate`) and markdown formatting. Do not waste agent sessions or CI runner resources on test suites that cannot be impacted by the changes.
+5. **Merge & Progression**: Only upon explicit user sign-off does Main merge the PR into `main` with the method from [`development_workflow_standards.md` section 2.7](development_workflow_standards.md#27-git-commits-and-pull-request-history). Dependent work may then branch from the updated `main`. Independent work may continue in parallel only when its branch and file ownership remain valid.
+6. **Non-Testable & Documentation Verification Scope**: documentation-only changes follow [`testing_standards.md` section 11](testing_standards.md#11-non-testable-scope--documentation-prs-test-suite-bypass).
 
 A task is not **Integrated** until the integration target contains the reviewed change and integration verification has passed. A PR is not approved merely because all workers report Completed.
 

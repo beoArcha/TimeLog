@@ -37,7 +37,7 @@ Rules for native Rust and Tauri code in `src-tauri/`. Test rules live in `testin
 
 ### 4.1. Typed errors only
 
-- Functions never return `Result<_, String>`, `Result<_, &str>`, `Result<_, Box<dyn Error>>`, `Result<_, ()>` or `Result<_, anyhow::Error>`. *(enforced: `error_handling_test.rs`, empty allowlist)*
+- Forbidden error types are listed in [`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 10; `&str` is forbidden the same way as `String`.
 - Each subsystem defines its own `thiserror::Error` enum with variants that carry structured context.
 
 ### 4.2. Missing entities are failures

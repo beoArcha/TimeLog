@@ -2,19 +2,17 @@
 
 Mandatory rules for AI assistants contributing to oXyFlow.
 
-This file is the single entry point. Detailed, topic-specific rules live in `.agents/rules/` and are part of this contract:
+This file is the single entry point and the core of the contract. Detailed rules live in `.agents/rules/` and are part of it. Each rule has one home; other files link to it instead of restating it. Every number lives in [`docs/manifesto/LIMITS.md`](docs/manifesto/LIMITS.md).
 
-| File | Scope |
-| --- | --- |
-| [`.agents/rules/development_workflow_standards.md`](.agents/rules/development_workflow_standards.md) | Single-agent execution, multi-phase tasks, phase gates, review protocol |
-| [`.agents/rules/multi_agent_workflow_standards.md`](.agents/rules/multi_agent_workflow_standards.md) | Multi-agent orchestration, Task Queue & Worker Pull, PR sizing & chaining, Graphify integration, evidence-based review |
-| [`.agents/rules/frontend_engineering_standards.md`](.agents/rules/frontend_engineering_standards.md) | React, hooks, contexts, design system, theming, i18n, a11y |
-| [`.agents/rules/backend_rust_engineering_standards.md`](.agents/rules/backend_rust_engineering_standards.md) | Rust domain modeling, errors, CLI exit codes, handler structure |
-| [`.agents/rules/testing_standards.md`](.agents/rules/testing_standards.md) | Test tiers, naming, AAA / BDT, builders, decoupling, timeouts |
-| [`.agents/rules/code_quality_standards.md`](.agents/rules/code_quality_standards.md) | Shared LOC thresholds, review criteria and architecture-test enforcement |
-| [`.agents/rules/code_commenting_standards.md`](.agents/rules/code_commenting_standards.md) | When and how to write comments |
-| [`.agents/rules/documentation_standards.md`](.agents/rules/documentation_standards.md) | Analytical artifacts, implementation plans, manifesto, multilingual wiki, AI humanizer |
-| [`.agents/rules/project_metadata_standards.md`](.agents/rules/project_metadata_standards.md) | Canonical naming, Single Source of Truth (`metadata.json`), author attribution, version sync |
+The rules come in two layers, plus the engineering rules for the area you work in:
+
+| Layer | Read | Files |
+| --- | --- | --- |
+| **Core** | Always | This file: architecture, non-negotiable rules, default flow, Definition of Done. Its size limit is [Rules core size](docs/manifesto/LIMITS.md#rules-core-size). |
+| **Area** | For any code you touch | [`frontend_engineering_standards.md`](.agents/rules/frontend_engineering_standards.md) (React, hooks, contexts, design system, theming, i18n, a11y), [`backend_rust_engineering_standards.md`](.agents/rules/backend_rust_engineering_standards.md) (Rust domain modeling, errors, CLI exit codes, handlers), [`testing_standards.md`](.agents/rules/testing_standards.md) (tiers, naming, AAA / BDT, builders, decoupling), [`code_quality_standards.md`](.agents/rules/code_quality_standards.md) (file length, review criteria), [`code_commenting_standards.md`](.agents/rules/code_commenting_standards.md) (when and how to comment), and for the process every change goes through, [`development_workflow_standards.md`](.agents/rules/development_workflow_standards.md) (phase gates, review protocol, commits and merges, tool notes) |
+| **On demand** | When that workflow runs | [`multi_agent_workflow_standards.md`](.agents/rules/multi_agent_workflow_standards.md) (orchestration, task queue, PR chaining, evidence-based review), [`documentation_standards.md`](.agents/rules/documentation_standards.md) (analytical artifacts, plans, task list, manifesto, wiki, writing style), [`project_metadata_standards.md`](.agents/rules/project_metadata_standards.md) (naming, `metadata.json`, attribution, version sync) |
+
+`CLAUDE.md` only imports files, exactly the core and area files; it carries no rule text. A change to any rule file or to this file travels in its own `docs(rules):` pull request whose description gives the reason in one line.
 
 Architecture background for humans and agents: [`docs/manifesto/ENGINEERING.md`](docs/manifesto/ENGINEERING.md). Naming and product identity: [`docs/manifesto/NAMING.md`](docs/manifesto/NAMING.md). Roadmap: [`docs/manifesto/MASTERMAP.md`](docs/manifesto/MASTERMAP.md). Task cards and status per phase: [`docs/task_list/`](docs/task_list/README.md). CLI contract: [`docs/manifesto/CLI.md`](docs/manifesto/CLI.md). UI and UX principles: [`docs/manifesto/USERINTERFACE.md`](docs/manifesto/USERINTERFACE.md), [`docs/manifesto/USEREXPERIENCE.md`](docs/manifesto/USEREXPERIENCE.md).
 
@@ -110,7 +108,7 @@ Rules marked *(enforced)* fail the build automatically; the test name points to 
 7. All user-facing text goes through `translate(...)` / `useTranslation`, without `|| 'fallback'`. Keys belong to domains defined by `I18N_DOMAINS` in `src/common/i18n/keys.ts`; new keys go into their domain file `src/common/i18n/keys/<domain>.ts` and into all 10 locales (`en`, `pl`, `de`, `es`, `fr`, `pt-br`, `uk`, `ja`, `nl`, `it`) in `src/common/i18n/dictionaries/<domain>.json`.
 8. No hardcoded colors or computed spacing in components; use design tokens.
 9. TypeScript: no `any`, no `@ts-ignore` / `@ts-expect-error` to silence errors, no duplicated types (reuse `src/bindings/`).
-10. Rust: no `String`, `Box<dyn Error>`, `()` or `anyhow` error types; use `thiserror` domain enums. *(enforced: `error_handling_test.rs`)*
+10. Rust: no `String`, `&str`, `Box<dyn Error>`, `()` or `anyhow` error types; use `thiserror` domain enums. *(enforced: `error_handling_test.rs`)*
 11. Code, comments, test names and test IDs are in English.
 12. Maximum nested `if` depth follows [Nested if depth](docs/manifesto/LIMITS.md#nested-if-depth); deeper nesting is forbidden across both TypeScript and Rust (Rule of 3 Ifs). *(enforced: `max-nested-ifs` arch tests, Rust `max_nested_ifs_test`)*
 
@@ -129,16 +127,18 @@ Understand → Choose layer → Contracts → Implementation → Tests → Docum
 
 ### Graph-First Architecture Discovery & PR Sizing
 
-When `graphify-out/` or the Graphify MCP server is available, assistants MUST apply the **Graph-First Architecture Discovery** pattern before reading large directories, planning decompositions, or editing code. Query the codebase knowledge graph via the `graphify` MCP server:
+When `graphify-out/` or the Graphify MCP server is available, assistants MUST apply the **Graph-First Architecture Discovery** pattern before reading large directories, planning decompositions, or editing code. This section is the single home of the Graphify tool names; they match the installed `graphify` MCP server:
 
 - `query_graph`: Ask questions about codebase topology, community clusters, and structural concepts.
+- `get_node`, `graph_stats`: Inspect one symbol, or the size and shape of the whole graph.
 - `shortest_path`: Trace exact dependency chains and call flows between modules across layers (e.g. UI → Router → Engine/Persistence).
 - `get_community`: Inspect semantic module clusters to cut PRs along natural boundaries rather than arbitrary file splits.
 - `get_neighbors`: Inspect immediate upstream and downstream dependencies before modifying interfaces or functions.
 - `god_nodes`: Identify critical central hubs (e.g. `react`, `CliError`, `Persistence`) to prevent tight coupling or cyclic dependencies.
-- `get_pr_impact` & `triage_prs`: Evaluate blast radius and cross-boundary ripple effects before opening or reviewing PRs.
+- `get_pr_impact`, `triage_prs`, `list_prs`: Evaluate blast radius and cross-boundary ripple effects before opening or reviewing PRs.
 
 When to use:
+
 - **PR decomposition & sizing**: breaking large changes into bite-sized PR chains within the [Pull request size](docs/manifesto/LIMITS.md#pull-request-size) limits along natural community boundaries.
 - **Layer relationship auditing**: verifying that changes adhere to Clean Architecture without crossing unauthorized layer boundaries.
 - **Impact analysis**: tracing callers and consumers before altering public signatures, domain types, or commands.
