@@ -456,7 +456,7 @@ flowchart LR
 ```
 
 | Lane | In this order | Why this order |
-|---|---|---|
+| --- | --- | --- |
 | 0 · Test baseline | P23-01 → P23-02, before the other lanes | a flaky architecture suite makes every later PR's checks unreliable; the LOC rule lands on the reshaped specs and holds every later card to the new limits |
 | 1 · Engine and parity (one engine PR per fixture at a time) | CLIX-01 → CLIX-08 → CLIX-09 | all three change `engine/timer.rs`, the browser timer or time-log engine and `cli-parity-cases.json`; CLIX-01 first because it unblocks Group C |
 | 2 · Billing | CLIX-10 → CLIX-11 | both change `engine/billing.rs`; the rounding tests of CLIX-10 guard the policy change of CLIX-11 |

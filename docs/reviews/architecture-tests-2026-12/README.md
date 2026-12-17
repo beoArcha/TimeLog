@@ -7,7 +7,7 @@ Rust suite in `src-tauri/tests/architecture/` (about 2,600 lines), measured agai
 ## Verification level
 
 | Check | Result |
-|---|---|
+| --- | --- |
 | `cargo test --test architecture_tests` | 72 passed |
 | `bun x vitest run tests/architecture/specs`, two runs back to back, no cargo running | run 1: 16 files passed; run 2: 3 files failed with `Hook timed out in 10000ms` (`max-nested-ifs`, `no-raw-html-primitives`, `test-governance`) |
 | `bun x vitest run tests/architecture` (specs and rule unit tests) | 4 files failed with the same hook timeout (`exporter-isolation`, `no-inline-theme-ternaries`, `persistence-boundary`, `root-folder-aliases`); 486 tests passed |
@@ -64,7 +64,7 @@ Today only the four routers and `App.tsx` use it, which is correct, so the rule 
 ### ARCH-05 (P2) Documented as enforced, not enforced
 
 | Rule | Where it is stated | State |
-|---|---|---|
+| --- | --- | --- |
 | No `any` | `AGENTS.md` rule 9 | ESLint `no-explicit-any` is `warn`; 0 occurrences, so `error` costs nothing |
 | No raw palette colour classes | `USERINTERFACE.md`, `AGENTS.md` rule 8 | no rule; 82 occurrences |
 | No hard-coded colours | `AGENTS.md` rule 8 | no rule; `'#8b5cf6'` repeated in 4 files as the default project colour |
@@ -107,7 +107,7 @@ syntax-aware inspection where practical; `syn` as a dev-dependency covers all fo
 ## Proposed cards
 
 | Card | Findings | Phase | Size |
-|---|---|---|---|
+| --- | --- | --- | --- |
 | P23-01 Architecture suite builds the graph once | ARCH-01 | 23, Group A (the gate depends on it) | S–M |
 | Rust rules fail on unreadable files | ARCH-02 | 34, Group D | S |
 | Runtime isolation covers `isDesktopEnvironment` and `__TAURI__` | ARCH-03 | 34, Group D | S |

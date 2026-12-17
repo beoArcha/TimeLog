@@ -14,7 +14,7 @@ Phase cards live in `docs/task_list/phase-N.md`. A phase gets a card file when i
 its items stay in `MASTERMAP.md`. DONE and TODO count the cards of each file (TODO includes `DRAFT` and `BLOCKED`).
 
 | Phase | Name | Program | Status | DONE | TODO |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | 19–22 | CLI correctness, report model, machine contract, exporters v2 | v1.16 | done or closed | — | — |
 | 23 | Correct Data & Safety | Stabilization & Flow | in progress (now) | 6 | 18 |
 | 24 | Reports Flow & Exporter Correctness | Stabilization & Flow | planned, no cards yet | — | — |
@@ -30,7 +30,7 @@ its items stay in `MASTERMAP.md`. DONE and TODO count the cards of each file (TO
 Roles name a model tier, never a model. The orchestrator picks a concrete model of the tier at dispatch.
 
 | Role | Tier | Used for |
-|---|---|---|
+| --- | --- | --- |
 | Orchestrator / reviewer | Large | writes and finalizes cards, dispatches, reviews every PR, runs the gate card of each phase |
 | Implementer | Medium | M-sized cards, cards that change both engines and the parity fixtures |
 | Implementer | Small | S-sized cards with an exact file list: one CLI handler, one hook, one dialog |
@@ -96,7 +96,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 ### Phase 23 — Correct Data & Safety
 
 | ID | Group | Task | Owner | Depends on | Status |
-|---|---|---|---|---|---|
+| --- | --- | --- | --- | --- | --- |
 | FLOW-29 | A | Stale layout spec; browser e2e specs follow the runtime | Small | — | DONE |
 | CLIX-50 | A | Local Vitest passes under parallel cargo load | Small | — | DONE |
 | P23-01 | A | Architecture suite builds the graph once | Small | — | TODO |
