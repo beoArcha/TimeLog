@@ -65,7 +65,7 @@ A shared parity test suite (`CrossRuntimeParity.test.ts`) executes identical tes
 
 ### 3. Rule of 3 Ifs (Cyclomatic Complexity Limit)
 
-Across both TypeScript and Rust modules, the maximum allowed nested `if` depth is 2. Three or more nested `if` statements are forbidden and automatically fail architecture test suites (`max-nested-ifs.arch.test.ts` and `max_nested_ifs_test.rs`). Complex logic must be decomposed into guard clauses, match expressions, or dedicated domain strategies.
+Across both TypeScript and Rust modules, the maximum allowed nested `if` depth is 2. Three or more nested `if` statements are forbidden and automatically fail architecture test suites (`max-nested-ifs.suite.ts` and `max_nested_ifs_test.rs`). Complex logic must be decomposed into guard clauses, match expressions, or dedicated domain strategies.
 
 ### 4. Headless CLI Isolation
 

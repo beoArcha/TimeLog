@@ -65,7 +65,7 @@ Una suite compartida de pruebas de paridad (`CrossRuntimeParity.test.ts`) ejecut
 
 ### 3. Regla de Máximo 2 Sentencias If Anidadas (Rule of 3 Ifs)
 
-Tanto en el código TypeScript como en los módulos Rust, la profundidad máxima permitida de sentencias `if` anidadas es 2. Tres o más sentencias condicionales anidadas provocan el fallo automático en las pruebas de arquitectura (`max-nested-ifs.arch.test.ts` y `max_nested_ifs_test.rs`).
+Tanto en el código TypeScript como en los módulos Rust, la profundidad máxima permitida de sentencias `if` anidadas es 2. Tres o más sentencias condicionales anidadas provocan el fallo automático en las pruebas de arquitectura (`max-nested-ifs.suite.ts` y `max_nested_ifs_test.rs`).
 
 ### 4. Aislamiento del CLI Nativo
 

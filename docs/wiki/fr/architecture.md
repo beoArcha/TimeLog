@@ -65,7 +65,7 @@ Une suite de tests de parité (`CrossRuntimeParity.test.ts`) garantit l'aligneme
 
 ### 3. Règle des 2 Conditions If Imbriquées Maximum (Rule of 3 Ifs)
 
-Dans l'ensemble du projet (TypeScript comme Rust), la profondeur d'imbrication des instructions `if` ne doit pas excéder 2. Tout bloc conditionnel imbriqué 3 fois ou plus entraîne l'échec automatique des tests d'architecture (`max-nested-ifs.arch.test.ts` et `max_nested_ifs_test.rs`).
+Dans l'ensemble du projet (TypeScript comme Rust), la profondeur d'imbrication des instructions `if` ne doit pas excéder 2. Tout bloc conditionnel imbriqué 3 fois ou plus entraîne l'échec automatique des tests d'architecture (`max-nested-ifs.suite.ts` et `max_nested_ifs_test.rs`).
 
 ### 4. Isolation du CLI Sans Affichage
 

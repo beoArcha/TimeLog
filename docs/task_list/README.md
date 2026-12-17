@@ -123,7 +123,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | P23-11 | I | `docs:validate` covers the contract | Small | P23-03, P23-12 | TODO |
 | P23-12 | I | Rules: one home per fact, two layers | Medium | — | DONE |
 | P23-13 | I | Manifesto for people | Medium | — | DONE |
-| P23-14 | I | Slim roadmap | Medium | — | TODO |
+| P23-14 | I | Slim roadmap | Medium | — | DONE |
 | P23-90 | Z | Phase 23 manual verification by an agent | Orchestrator | all cards above | TODO |
 
 Owner decisions for this phase are answered: D3 (Ctrl+Space only) on 2026-11-14; OD-1 (`log rm` outside a TTY needs

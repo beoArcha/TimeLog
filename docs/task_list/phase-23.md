@@ -589,6 +589,7 @@ CI on Linux on demand only.
   it; delivered history stays in `CHANGELOG.md`.
 - **Acceptance:** no item status is tracked in two places; every phase from 23 on links to its card file or says
   that cards are not written yet.
+- **Done:** #171
 
 ## Group Z — Manual verification
 
