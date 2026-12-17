@@ -42,6 +42,7 @@ jobs:
               - '*.md'
               - '**/*.md'
               - '.markdownlint*'
+              - '.codacy.yml'
               - 'scripts/validate-docs.js'
               - 'scripts/docs-contract.js'
             frontend:
@@ -107,6 +108,10 @@ jobs:
       - name: Documentation Parity & Integrity Validation
         shell: bash
         run: bun run docs:validate
+
+      - name: Markdown Lint
+        shell: bash
+        run: bun run docs:lint
 
   check-frontend:
     name: Frontend Quality Gate

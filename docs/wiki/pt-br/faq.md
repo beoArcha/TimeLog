@@ -75,4 +75,3 @@ O TimeLog utiliza mecanismos de persistência específicos para cada ambiente de
 - **Navegador (PWA)**: Os dados residem no `localStorage` do navegador (`LocalStorage Engine`), com isolamento por origem. Como o navegador executa em sandbox sem acesso ao disco, nenhum arquivo `.sqlite` físico é criado ou exportado.
 - **Aviso sobre Limpeza de Cache**: Ações de limpeza do navegador ("Limpar dados de navegação", exclusão de cookies e armazenamento local) ou o uso de abas anônimas apagam de forma irreversível os registros de tempo.
 - **Recomendação Prática**: Ao utilizar o TimeLog no navegador, crie cópias JSON frequentes em **Configurações → Backup → Exportar Backup JSON** para manter seus dados seguros no disco local.
-

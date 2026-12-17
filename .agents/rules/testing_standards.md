@@ -17,6 +17,7 @@ This file is the single source of truth for test structure, naming and isolation
 | **Smoke** | `tests/smoke/`, `src-tauri/tests/smoke_test.rs` | App boots, core wiring works | Minimal | As integration |
 
 Architecture tests are organized into decoupled submodules:
+
 - **Rules**: `tests/architecture/rules/` (TS) and `src-tauri/tests/architecture/rules/` (Rust). Rules themselves must adhere to architecture rules (e.g. modular functions, nested `if` depth within [Nested if depth](../../docs/manifesto/LIMITS.md#nested-if-depth)).
 - **Rule Unit Tests**: `tests/architecture/unit/` (TS) and `src-tauri/tests/architecture/unit/` (Rust).
 - **Codebase Specs**: `tests/architecture/specs/` (TS) and `src-tauri/tests/architecture/*_test.rs` (Rust).

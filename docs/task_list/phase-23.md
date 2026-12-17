@@ -397,10 +397,12 @@ CI on Linux on demand only.
 - **Scope:** Codacy started reporting on #166 with default rules. Configure it to check what the project means:
   - markdownlint with a config that matches the house style (table separators, blank lines, no line-length rule
     for prose), the same config run locally by `bun run docs:lint` and in the Documentation Gate;
-  - Trivy only on `bun.lock` and `src-tauri/Cargo.lock`;
+  - Trivy on the dependency manifests (`bun.lock`, `src-tauri/Cargo.lock`, `package.json`, `Cargo.toml`) and the
+    workflows; Codacy cannot narrow it to the lockfiles alone (review finding, 2026-12-17);
   - exclude generated and vendored paths (`src/bindings/`, `graphify-out/`, build output, tool directories).
 - **Acceptance:** Codacy reports 0 issues on `main`; a planted markdownlint error fails both `docs:lint` and Codacy;
   the excluded paths never show up in Codacy.
+- **Done:** #172
 
 ### P23-05 — `main` accepts changes only through a green PR
 

@@ -1,0 +1,11 @@
+{
+  // The one markdownlint configuration for this repository: Codacy (markdownlint
+  // engine) and the local `bun run docs:lint` read this same file from the root.
+  // Everything is on by default; only the stylistic rules below are turned off,
+  // each because the existing documentation uses the opposite style en masse and
+  // "fixing" it would rewrite prose without catching a defect.
+  "default": true,
+  "MD013": false, // line-length: prose wraps for review at varying widths and tables/links exceed 80 chars (2,556 hits); no length rule for prose.
+  "MD033": false, // no-inline-html: README badges/layout and the Docsify wiki landing page are HTML by design (117 hits).
+  "MD041": false // first-line-heading: CLAUDE.md is an import-only linker and Docsify _sidebar/_navbar fragments have no heading by design (11 hits).
+}

@@ -75,4 +75,3 @@ TimeLog emplea motores de persistencia adaptados a cada entorno de ejecución:
 - **Navegador (PWA)**: Los datos residen en el `localStorage` del navegador (`LocalStorage Engine`), aislado por dominio. El entorno de seguridad del navegador no permite acceso al disco, por lo que no se genera ningún archivo `.sqlite` físico.
 - **Advertencia sobre la Caché del Navegador**: Las acciones de limpieza del navegador ("Borrar datos de navegación", eliminar cookies o almacenamiento del sitio) o el uso de ventanas de incógnito borran de forma permanente todos los registros.
 - **Práctica Recomendada**: Si utiliza TimeLog en el navegador web, realice exportaciones periódicas en JSON desde **Ajustes → Copias de seguridad → Exportar copia en JSON** para mantener sus datos a salvo en el disco.
-

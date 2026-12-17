@@ -76,4 +76,3 @@ TimeLog stosuje odrębne silniki zapisu dostosowane do środowiska uruchomieniow
 - **Przeglądarka (PWA)**: Dane przechowywane są w pamięci `localStorage` przeglądarki (`LocalStorage Engine`) odizolowanej dla danej domeny. Piaskownica przeglądarki uniemożliwia bezpośredni dostęp do dysku, dlatego w trybie web nie powstaje żaden fizyczny plik `.sqlite`.
 - **Ostrzeżenie o Pamięci Przeglądarki**: Czyszczenie danych przeglądarki („Wyczyść dane przeglądania”, usuwanie ciasteczek i magazynu witryny) oraz korzystanie z trybu incognito powoduje trwałe usunięcie wpisów czasu.
 - **Zalecana Praktyka**: Korzystając z TimeLog w przeglądarce, wykonuj regularne kopie zapasowe JSON w menu **Ustawienia → Kopia zapasowa → Eksportuj kopię JSON**.
-
