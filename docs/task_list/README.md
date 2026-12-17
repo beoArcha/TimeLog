@@ -16,7 +16,7 @@ its items stay in `MASTERMAP.md`. DONE and TODO count the cards of each file (TO
 | Phase | Name | Program | Status | DONE | TODO |
 | --- | --- | --- | --- | --- | --- |
 | 19–22 | CLI correctness, report model, machine contract, exporters v2 | v1.16 | done or closed | — | — |
-| 23 | Correct Data & Safety | Stabilization & Flow | in progress (now) | 6 | 18 |
+| 23 | Correct Data & Safety | Stabilization & Flow | in progress (now) | 6 | 30 |
 | 24 | Reports Flow & Exporter Correctness | Stabilization & Flow | planned, no cards yet | — | — |
 | 25 | Time Tracking Flow: Timer, Tasks & Logs | Stabilization & Flow | planned, no cards yet | — | — |
 | 26 | CLI Machine Contract Hardening | Stabilization & Flow | planned, no cards yet | — | — |
@@ -100,7 +100,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | FLOW-29 | A | Stale layout spec; browser e2e specs follow the runtime | Small | — | DONE |
 | CLIX-50 | A | Local Vitest passes under parallel cargo load | Small | — | DONE |
 | P23-01 | A | Architecture suite builds the graph once | Small | — | TODO |
-| P23-02 | A | LOC limits enforced by an architecture test, with per-file downgrades | Medium | — | TODO |
+| P23-02 | A | LOC limits enforced by an architecture test, with per-file downgrades | Medium | P23-03 | TODO |
 | FLOW-05 | B | Report multi-project scope and sidebar multi-select | Medium | — | DONE |
 | FLOW-01 | B | Report periods in the user's timezone | Medium | — | DONE |
 | FLOW-31 | B | Empty scope in billing | Small | FLOW-05 | DONE |
@@ -119,6 +119,18 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | FLOW-02 | G | No accidental timer toggle; focus returns to the trigger | Small | — | TODO |
 | FLOW-04 | G | Alt+digit follows the visible tabs | Small | — | TODO |
 | FLOW-03 | G | Keyboard-operable sidebar | Medium | — | TODO |
+| P23-04 | H | Codacy configured for this repository | Small | — | TODO |
+| P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | TODO |
+| P23-06 | H | Bindings drift check and one local `verify` command | Small | — | TODO |
+| P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | TODO |
+| P23-08 | H | Releases tagged from `main` | Medium | P23-07 | TODO |
+| P23-09 | H | IPC contract test | Medium | — | TODO |
+| P23-10 | H | Desktop smoke on Linux, on demand | Medium | — | TODO |
+| P23-03 | I | One document for every number | Medium | — | TODO |
+| P23-11 | I | `docs:validate` covers the contract | Small | P23-03, P23-12 | TODO |
+| P23-12 | I | Rules: one home per fact, two layers | Medium | — | TODO |
+| P23-13 | I | Manifesto for people | Medium | — | TODO |
+| P23-14 | I | Slim roadmap | Medium | — | TODO |
 | P23-90 | Z | Phase 23 manual verification by an agent | Orchestrator | all cards above | TODO |
 
 Owner decisions for this phase are answered: D3 (Ctrl+Space only) on 2026-11-14; OD-1 (`log rm` outside a TTY needs
