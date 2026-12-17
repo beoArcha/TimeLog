@@ -13,6 +13,8 @@ fn test_given_rust_codebase_when_checked_then_forbids_if_nested_three_or_more_le
     let graph = ModuleGraph::build_from_src(&src_dir);
     let arch = ArchRule::new(&graph, src_dir);
 
-    // When & Then: Rule of 3 Nested Ifs (depth >= 3 triggers failure) across all native source code with ZERO allowlist
-    arch.assert_max_nested_ifs(super::rules::MAX_ALLOWED_IF_DEPTH, &[]);
+    // When & Then: Rule of 3 Nested Ifs across all native source code with ZERO allowlist
+    let max_depth = super::rules::limits::max_allowed_if_depth()
+        .unwrap_or_else(|error| panic!("LIMITS.md must define a numeric ifs.max-depth: {error}"));
+    arch.assert_max_nested_ifs(max_depth, &[]);
 }

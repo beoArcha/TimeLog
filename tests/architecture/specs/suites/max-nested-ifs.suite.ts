@@ -1,6 +1,6 @@
 import { describe, it, expect } from 'vitest';
 import type { ArchitectureGraphs } from '../../core/architecture-graphs';
-import { MaxNestedIfsRule, NESTED_IFS_MIGRATION_ALLOWLIST } from '../../rules/max-nested-ifs.rule';
+import { MaxNestedIfsRule, MAX_ALLOWED_IF_DEPTH, NESTED_IFS_MIGRATION_ALLOWLIST } from '../../rules/max-nested-ifs.rule';
 
 export function registerMaxNestedIfsSuite(graphs: ArchitectureGraphs): void {
   describe('Architecture: Rule of 3 Nested Ifs Governance', () => {
@@ -12,7 +12,7 @@ export function registerMaxNestedIfsSuite(graphs: ArchitectureGraphs): void {
       if (violations.length > 0) {
         const details = violations.map((v) => `  - [${v.file}:${v.line}] ${v.message}`).join('\n');
         expect.fail(
-          `Found ${violations.length} nested if statement violation(s) exceeding max depth 2:\n${details}\n` +
+          `Found ${violations.length} nested if statement violation(s) exceeding max depth ${MAX_ALLOWED_IF_DEPTH}:\n${details}\n` +
             `Refactor deeply nested code using early returns / guard clauses or extract helper methods.`
         );
       }

@@ -17,7 +17,7 @@ This file is the single source of truth for test structure, naming and isolation
 | **Smoke** | `tests/smoke/`, `src-tauri/tests/smoke_test.rs` | App boots, core wiring works | Minimal | As integration |
 
 Architecture tests are organized into decoupled submodules:
-- **Rules**: `tests/architecture/rules/` (TS) and `src-tauri/tests/architecture/rules/` (Rust). Rules themselves must adhere to architecture rules (e.g. modular functions, max nested if depth $\le 2$).
+- **Rules**: `tests/architecture/rules/` (TS) and `src-tauri/tests/architecture/rules/` (Rust). Rules themselves must adhere to architecture rules (e.g. modular functions, nested `if` depth within [Nested if depth](../../docs/manifesto/LIMITS.md#nested-if-depth)).
 - **Rule Unit Tests**: `tests/architecture/unit/` (TS) and `src-tauri/tests/architecture/unit/` (Rust).
 - **Codebase Specs**: `tests/architecture/specs/` (TS) and `src-tauri/tests/architecture/*_test.rs` (Rust).
 
@@ -121,10 +121,10 @@ Rust has no nested `describe`, so the scenario goes into the function name: `tes
 
 ## 9. Timeouts and Hangs
 
-- Vitest runs with its default per-test timeout (5 s; no override in `vite.config.ts`). Playwright timeouts are set in `tests/e2e/config/playwright.config.ts`.
+- Vitest runs with its per-test timeout set in `vite.config.ts` from [Test timeouts](../../docs/manifesto/LIMITS.md#test-timeouts). Playwright timeouts are set in `tests/e2e/config/playwright.config.ts`.
 - Subprocess tests (`std::process::Command`) must enforce an explicit timeout and pass flags that prevent opening a Tauri/WebView2 window.
-- When running the full Vitest suite locally while Cargo compiles in parallel, use `bun run test -- --maxWorkers=50%` to prevent CPU starvation. The 5 s timeout is not raised; slow tests must be made cheaper instead.
-- A test that needs more than 60 s is a defect to fix, not a timeout to raise.
+- When running the full Vitest suite locally while Cargo compiles in parallel, use `bun run test -- --maxWorkers=50%` (see [Test timeouts](../../docs/manifesto/LIMITS.md#test-timeouts)) to prevent CPU starvation. The per-test timeout is not raised; slow tests must be made cheaper instead.
+- A test that exceeds the [maximum test duration](../../docs/manifesto/LIMITS.md#test-timeouts) is a defect to fix, not a timeout to raise.
 
 ## 10. Temporary Tool Directories
 

@@ -5,10 +5,18 @@ import { defineConfig } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 import tsconfigPaths from 'vite-tsconfig-paths';
 import { resolveDevServerConfig } from './config/devServer.ts';
+import { readLimits } from './tests/shared/limits.ts';
 
 export default defineConfig(() => {
   const devConfig = resolveDevServerConfig();
   const base = process.env.VITE_BASE_URL || '/';
+  const limits = readLimits();
+  const coverageThresholds = (scope: string) => ({
+    lines: limits.require(`${scope}.lines`),
+    functions: limits.require(`${scope}.functions`),
+    branches: limits.require(`${scope}.branches`),
+    statements: limits.require(`${scope}.statements`),
+  });
 
   return {
     base,
@@ -64,6 +72,7 @@ export default defineConfig(() => {
       },
     },
     test: {
+      testTimeout: limits.require('test.vitest.timeout') * 1000,
       // Node 25+ ships an experimental global localStorage that is undefined without
       // --localstorage-file and shadows jsdom's implementation, so workers disable it.
       // Older Node versions reject unknown flags, hence the feature check.
@@ -102,42 +111,12 @@ export default defineConfig(() => {
           'src/common/i18n/dictionaries'
         ],
         thresholds: {
-          global: {
-            lines: 40,
-            functions: 60,
-            branches: 50,
-            statements: 60,
-          },
-          './src/features/**': {
-            lines: 60,
-            functions: 60,
-            branches: 50,
-            statements: 60,
-          },
-          './src/plugins/**': {
-            lines: 40,
-            functions: 40,
-            branches: 40,
-            statements: 40,
-          },
-          './src/common/**': {
-            lines: 40,
-            functions: 50,
-            branches: 40,
-            statements: 50,
-          },
-          './src/layouts/**': {
-            lines: 50,
-            functions: 40,
-            branches: 40,
-            statements: 50,
-          },
-          './src/components/**': {
-            lines: 60,
-            functions: 45,
-            branches: 40,
-            statements: 65,
-          },
+          global: coverageThresholds('coverage.global'),
+          './src/features/**': coverageThresholds('coverage.features'),
+          './src/plugins/**': coverageThresholds('coverage.plugins'),
+          './src/common/**': coverageThresholds('coverage.common'),
+          './src/layouts/**': coverageThresholds('coverage.layouts'),
+          './src/components/**': coverageThresholds('coverage.components'),
         },
       },
     },

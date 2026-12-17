@@ -58,7 +58,7 @@ at the end of each phase file shows the order.
 
 - **Group:** <letter> — <group name>
 - **Owner:** Medium | Small | Orchestrator
-- **Size:** S (< 50 LOC) | M (50–200) | L (> 200, split before dispatch)
+- **Size:** S | M | L — S and M limits in [Task card size](../manifesto/LIMITS.md#task-card-size); L is above M and must be split before dispatch
 - **Depends on:** card IDs that must be merged first, or —
 - **Needs decision:** OD-x / Dx, or —
 - **Files:** the files the card may change (expected; the orchestrator confirms them at dispatch)
@@ -126,7 +126,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | P23-08 | H | Releases tagged from `main` | Medium | P23-07 | TODO |
 | P23-09 | H | IPC contract test | Medium | — | TODO |
 | P23-10 | H | Desktop smoke on Linux, on demand | Medium | — | TODO |
-| P23-03 | I | One document for every number | Medium | — | TODO |
+| P23-03 | I | One document for every number | Medium | — | DONE |
 | P23-11 | I | `docs:validate` covers the contract | Small | P23-03, P23-12 | TODO |
 | P23-12 | I | Rules: one home per fact, two layers | Medium | — | TODO |
 | P23-13 | I | Manifesto for people | Medium | — | TODO |

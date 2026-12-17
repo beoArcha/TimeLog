@@ -39,7 +39,7 @@ User Goal
    ↓
 Main Agent (single orchestrator)
    ├─ Graph-First Discovery via Graphify (god nodes, module communities, blast radius)
-   ├─ Proactive PR Decomposition into bite-sized tasks (target: 100–300 LOC diff)
+   ├─ Proactive PR Decomposition into bite-sized tasks ([Pull request size](../../docs/manifesto/LIMITS.md#pull-request-size))
    ├─ Active Task Queue / Backlog (prioritized, dependency-mapped, file-bounded)
    └─ Continuous Orchestrator Review & Integration Loop
           ↓
@@ -181,10 +181,10 @@ Branches and pull requests must carry durable technical and business meaning. Ar
 Pull Requests must be small, cohesive, and easily auditable by both humans and automated reviewers:
 
 1. **Size Target & Ceiling (Single Responsibility PR)**:
-   - **Target PR Size**: **100–300 lines of code (LOC) net diff**.
-   - **Hard PR Ceiling**: **400 LOC net diff** per PR (excluding package lockfiles, generated bindings from `ts-rs`, and large mock test fixtures with explicit approval).
+   - **Target PR Size**: within the target range in [Pull request size](../../docs/manifesto/LIMITS.md#pull-request-size), in net diff LOC.
+   - **Hard PR Ceiling**: the ceiling in [Pull request size](../../docs/manifesto/LIMITS.md#pull-request-size) per PR (excluding package lockfiles, generated bindings from `ts-rs`, and large mock test fixtures with explicit approval).
 2. **Mandatory Proactive Decomposition**:
-   - When a requested feature, implementation plan, or remediation phase is estimated to exceed 400 LOC diff or spans multiple architectural layers (e.g., Domain/Engine vs UI vs Exporters), Main **MUST proactively suggest decomposing it into smaller, focused PRs** before implementation begins.
+   - When a requested feature, implementation plan, or remediation phase is estimated to exceed the [PR ceiling](../../docs/manifesto/LIMITS.md#pull-request-size) or spans multiple architectural layers (e.g., Domain/Engine vs UI vs Exporters), Main **MUST proactively suggest decomposing it into smaller, focused PRs** before implementation begins.
    - Do not produce monolithic mega-PRs. A clean sequence of smaller PRs guarantees fast CI runs, simplified conflict resolution, and zero cognitive overload during review.
 
 ### 3.3. PR Commit Discipline & Single-Commit Squash Result
@@ -235,7 +235,7 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
      | Rust Formatting & Clippy | `cargo clippy -- -D warnings` | PASS | 0 warnings |
      | Rust Tests | `cargo test` | PASS | 349 passed; 0 failed |
      | Frontend Vitest | `bun run test` | PASS | 474 passed; 0 failed |
-   - **Architectural Guardrails & LOC Audit**: Exact line count per touched file (`< 400 LOC`) and AST rule compliance.
+   - **Architectural Guardrails & LOC Audit**: Exact line count per touched file (within [File length](../../docs/manifesto/LIMITS.md#file-length)) and AST rule compliance.
    - **Known Limitations & Trade-offs**: Plainly disclosed unverified edge cases or deferred items.
 
 ### 3.6. Branch and Integration Ownership
@@ -261,8 +261,8 @@ When delegating a task to a worker, Main must provide an explicit **Task Brief**
    - Zero raw HTML form/table tags outside `src/components/ui/` (`no-raw-html-primitives`).
    - Zero theme branching or hardcoded color classes (`no-inline-theme-ternaries`).
    - All user-facing strings use `translate(...)` and cover every locale defined in the current project localization contract.
-   - Maximum nested `if` depth is 2 (`max-nested-ifs`).
-   - LOC thresholds and exception handling follow `.agents/rules/code_quality_standards.md` (`>200 LOC` warning; `>400 LOC` error unless an explicitly reviewed exception is accepted).
+   - Maximum nested `if` depth follows [Nested if depth](../../docs/manifesto/LIMITS.md#nested-if-depth) (`max-nested-ifs`).
+   - LOC thresholds and exception handling follow [File length](../../docs/manifesto/LIMITS.md#file-length) and `.agents/rules/code_quality_standards.md` (warnings require review; errors require an explicitly reviewed exception).
    - Error handling follows the frontend/backend engineering standards and preserves the distinction between expected domain outcomes, missing data and operational failures.
    - Test structure and architecture enforcement follow `.agents/rules/testing_standards.md`.
 8. **Exact Verification Commands**: Specific test suites and linters required for green status.

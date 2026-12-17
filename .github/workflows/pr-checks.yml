@@ -58,8 +58,10 @@ jobs:
               - 'app.config.json'
               - 'stryker.config.*'
               - 'scripts/**'
+              - 'docs/manifesto/LIMITS.md'
             rust:
               - 'src-tauri/**'
+              - 'docs/manifesto/LIMITS.md'
               - 'src/bindings/**'
               - 'tests/fixtures/**'
               - 'tests/shared/fixtures/**'

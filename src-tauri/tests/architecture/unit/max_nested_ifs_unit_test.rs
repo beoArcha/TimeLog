@@ -1,4 +1,4 @@
-use crate::architecture::rules::scan_nested_ifs;
+use crate::architecture::rules::max_nested_ifs::scan_nested_ifs;
 
 #[test]
 fn test_should_pass_when_if_depth_is_flat_or_two_levels_deep() {
