@@ -1,5 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
-import { IWorkflow, WorkflowConfig, WorkflowStatus, WorkflowCheckResult } from './IWorkflow';
+import { IWorkflow } from './IWorkflow';
+import { WorkflowConfig } from '@bindings/WorkflowConfig';
+import { WorkflowStatus } from '@bindings/WorkflowStatus';
+import { WorkflowCheckResult } from '@bindings/WorkflowCheckResult';
 import { TauriInteropException } from '@common/exceptions';
 
 export class WorkflowCommands implements IWorkflow {

@@ -485,6 +485,7 @@ CI on Linux on demand only.
   and result types come from `src/bindings/`.
 - **Acceptance:** renaming a Rust command without the TypeScript side fails the suite; the rule has positive and
   negative unit tests.
+- **Done:** #172
 
 ### P23-10 — Desktop smoke on Linux, on demand
 

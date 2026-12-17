@@ -117,7 +117,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | P23-06 | H | Bindings drift check and one local `verify` command | Small | — | DONE |
 | P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | TODO |
 | P23-08 | H | Releases tagged from `main` | Medium | P23-07 | TODO |
-| P23-09 | H | IPC contract test | Medium | — | TODO |
+| P23-09 | H | IPC contract test | Medium | — | DONE |
 | P23-10 | H | Desktop smoke on Linux, on demand | Medium | — | TODO |
 | P23-03 | I | One document for every number | Medium | — | DONE |
 | P23-11 | I | `docs:validate` covers the contract | Small | P23-03, P23-12 | DONE |
