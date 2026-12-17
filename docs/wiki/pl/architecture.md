@@ -65,7 +65,7 @@ Wspólny pakiet testów parytetu (`CrossRuntimeParity.test.ts`) wykonuje identyc
 
 ### 3. Reguła Maksymalnie 2 Zagnieżdżonych Instrukcji If (Rule of 3 Ifs)
 
-Zarówno w kodzie TypeScript, jak i w modułach Rust maksymalna dopuszczalna głębokość zagnieżdżenia instrukcji `if` wynosi 2. Trzy lub więcej zagnieżdżonych instrukcji warunkowych skutkuje automatycznym przerwaniem budowy przez testy architektoniczne (`max-nested-ifs.arch.test.ts` i `max_nested_ifs_test.rs`).
+Zarówno w kodzie TypeScript, jak i w modułach Rust maksymalna dopuszczalna głębokość zagnieżdżenia instrukcji `if` wynosi 2. Trzy lub więcej zagnieżdżonych instrukcji warunkowych skutkuje automatycznym przerwaniem budowy przez testy architektoniczne (`max-nested-ifs.suite.ts` i `max_nested_ifs_test.rs`).
 
 ### 4. Izolacja Bezgłowego CLI
 

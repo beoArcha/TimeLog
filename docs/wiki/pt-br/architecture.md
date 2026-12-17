@@ -65,7 +65,7 @@ Uma bateria compartilhada de testes de paridade (`CrossRuntimeParity.test.ts`) e
 
 ### 3. Regra de no Máximo 2 Sentenças If Aninhadas (Rule of 3 Ifs)
 
-Em todo o projeto (TypeScript e Rust), o nível máximo permitido de aninhamento de instruções `if` é 2. Blocos de condição aninhados 3 ou mais vezes causam a quebra imediata dos testes de arquitetura (`max-nested-ifs.arch.test.ts` e `max_nested_ifs_test.rs`).
+Em todo o projeto (TypeScript e Rust), o nível máximo permitido de aninhamento de instruções `if` é 2. Blocos de condição aninhados 3 ou mais vezes causam a quebra imediata dos testes de arquitetura (`max-nested-ifs.suite.ts` e `max_nested_ifs_test.rs`).
 
 ### 4. Isolamento do CLI Headless
 

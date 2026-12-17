@@ -65,7 +65,7 @@ Eine gemeinsame Paritäts-Testsuite (`CrossRuntimeParity.test.ts`) führt identi
 
 ### 3. Regel der maximal 2 verschachtelten Ifs (Rule of 3 Ifs)
 
-Im gesamten Quellcode (TypeScript und Rust) beträgt die maximal erlaubte Schachtelungstiefe von `if`-Anweisungen 2. Drei oder mehr geschachtelte `if`-Blöcke führen zum automatischen Fehlschlagen der Architekturtests (`max-nested-ifs.arch.test.ts` und `max_nested_ifs_test.rs`).
+Im gesamten Quellcode (TypeScript und Rust) beträgt die maximal erlaubte Schachtelungstiefe von `if`-Anweisungen 2. Drei oder mehr geschachtelte `if`-Blöcke führen zum automatischen Fehlschlagen der Architekturtests (`max-nested-ifs.suite.ts` und `max_nested_ifs_test.rs`).
 
 ### 4. Headless-CLI-Isolation
 
