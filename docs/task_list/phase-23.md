@@ -453,6 +453,7 @@ CI on Linux on demand only.
   The job names the ruleset requires (P23-05) stay the same.
 - **Acceptance:** each level is a superset of the one below, checked by reading one file; a push to `main` runs both
   architecture suites, smoke and every Playwright spec; the nightly run reports in the Actions summary.
+- **Done:** #173
 
 ### P23-08 — Releases tagged from `main`
 

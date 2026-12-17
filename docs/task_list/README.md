@@ -115,7 +115,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | P23-04 | H | Codacy configured for this repository | Small | — | DONE |
 | P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | TODO |
 | P23-06 | H | Bindings drift check and one local `verify` command | Small | — | DONE |
-| P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | TODO |
+| P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | DONE |
 | P23-08 | H | Releases tagged from `main` | Medium | P23-07 | TODO |
 | P23-09 | H | IPC contract test | Medium | — | DONE |
 | P23-10 | H | Desktop smoke on Linux, on demand | Medium | — | DONE |

@@ -1,0 +1,762 @@
+name: Verify
+
+on:
+  workflow_call:
+    inputs:
+      level:
+        description: "Verification level: pr, main or release"
+        type: string
+        required: true
+      ref:
+        description: "Git ref or SHA to verify (defaults to the triggering ref)"
+        type: string
+        required: false
+        default: ""
+      version:
+        description: "App version used by release-level Tauri builds"
+        type: string
+        required: false
+        default: ""
+    secrets:
+      AUTOMATION_TOKEN:
+        description: "Optional token used to update sticky PR comments"
+        required: false
+    outputs:
+      detect_changes_result:
+        description: "Result of the Detect Changes job"
+        value: ${{ jobs.summary.outputs.detect_changes_result }}
+      check_docs_result:
+        description: "Result of the Documentation Quality Gate job"
+        value: ${{ jobs.summary.outputs.check_docs_result }}
+      check_frontend_result:
+        description: "Result of the Frontend Quality Gate job"
+        value: ${{ jobs.summary.outputs.check_frontend_result }}
+      check_rust_result:
+        description: "Result of the Rust Quality Gate job"
+        value: ${{ jobs.summary.outputs.check_rust_result }}
+      check_e2e_result:
+        description: "Result of the E2E Smoke Tests job"
+        value: ${{ jobs.summary.outputs.check_e2e_result }}
+      check_layout_geometry_result:
+        description: "Result of the Layout Geometry E2E job"
+        value: ${{ jobs.summary.outputs.check_layout_geometry_result }}
+      documentation:
+        description: "Whether documentation paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.documentation }}
+      frontend:
+        description: "Whether frontend paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.frontend }}
+      rust:
+        description: "Whether Rust paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.rust }}
+      e2e:
+        description: "Whether E2E paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.e2e }}
+      layout_geometry:
+        description: "Whether layout geometry paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.layout_geometry }}
+      ci_config:
+        description: "Whether CI configuration paths changed (pr level)"
+        value: ${{ jobs.summary.outputs.ci_config }}
+      is_opened:
+        description: "Whether the triggering pull request action is opened (pr level)"
+        value: ${{ jobs.summary.outputs.is_opened }}
+
+permissions:
+  contents: read
+  pull-requests: read
+
+env:
+  # Disabling debug symbol generation reduces linker memory and build duration in CI
+  CARGO_PROFILE_DEV_DEBUG: 0
+  # Every Rust job in this workflow runs on Linux; setting it at workflow level keeps rust-cache keys consistent.
+  RUSTFLAGS: "-C link-arg=-fuse-ld=lld"
+
+jobs:
+  # Level ladder: pr < main < release. Each job below is guarded by inputs.level so
+  # the whole superset relationship is readable in this one file.
+  #   always (pr+): detect-changes, check-docs, check-frontend, check-rust,
+  #                 check-e2e, check-layout-geometry (filtered at pr, unfiltered above)
+  #   main+:        e2e-full, coverage-*, reports, build, warm-rust-cache
+  #   release only: build-tauri, build-web
+  detect-changes:
+    name: Detect Changes
+    runs-on: ubuntu-latest
+    outputs:
+      frontend: ${{ steps.flags.outputs.frontend }}
+      frontend_files: ${{ steps.flags.outputs.frontend_files }}
+      rust: ${{ steps.flags.outputs.rust }}
+      documentation: ${{ steps.flags.outputs.documentation }}
+      e2e: ${{ steps.flags.outputs.e2e }}
+      layout_geometry: ${{ steps.flags.outputs.layout_geometry }}
+      ci_config: ${{ steps.flags.outputs.ci_config }}
+      is_opened: ${{ steps.flags.outputs.is_opened }}
+    steps:
+      - name: Validate Verification Level
+        shell: bash
+        env:
+          LEVEL: ${{ inputs.level }}
+        run: |
+          case "$LEVEL" in
+            pr|main|release) ;;
+            *)
+              echo "::error::Invalid verification level '${LEVEL}'. Expected pr, main or release."
+              exit 1
+              ;;
+          esac
+
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        if: inputs.level == 'pr'
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: dorny/paths-filter@0e4a8c6effa4802afeda77dc8d303f8176d7dfad # v3
+        id: filter
+        if: inputs.level == 'pr'
+        with:
+          list-files: shell
+          filters: |
+            documentation:
+              - 'docs/**'
+              - 'docs/task_list/**'
+              - '.agents/**'
+              - 'AGENTS.md'
+              - 'CLAUDE.md'
+              - '*.md'
+              - '**/*.md'
+              - '.markdownlint*'
+              - '.codacy.yml'
+              - 'scripts/validate-docs.js'
+              - 'scripts/docs-contract.js'
+            frontend:
+              - 'src/**'
+              - 'tests/unit/**'
+              - 'tests/integration/**'
+              - 'tests/architecture/**'
+              - 'tests/smoke/**'
+              - 'tests/desktop/**'
+              - 'tests/shared/**'
+              - 'tests/fixtures/**'
+              - 'package.json'
+              - 'bun.lock'
+              - 'bun.lockb'
+              - 'tsconfig*.json'
+              - 'vite.config.*'
+              - 'eslint.config.*'
+              - 'components.json'
+              - 'app.config.json'
+              - 'stryker.config.*'
+              - 'scripts/**'
+              - 'docs/manifesto/LIMITS.md'
+            rust:
+              - 'src-tauri/**'
+              - 'docs/manifesto/LIMITS.md'
+              - 'src/bindings/**'
+              - 'tests/fixtures/**'
+              - 'tests/shared/fixtures/**'
+              - 'Cargo.toml'
+              - 'Cargo.lock'
+              - 'rust-toolchain*'
+              - '**/rust-toolchain*'
+              - '.cargo/**'
+            e2e:
+              - 'tests/e2e/**'
+            layout_geometry:
+              - 'src/layouts/**'
+              - 'src/**/*.css'
+              - 'tests/e2e/specs/layout-alignment-geometry.spec.ts'
+              - 'tests/e2e/pages/BasePage.ts'
+              - 'tests/e2e/pages/MainLayoutPage.ts'
+              - 'tests/e2e/fixtures/**'
+              - 'tests/e2e/config/playwright.config.ts'
+              - 'config/devServer.ts'
+              - 'app.config.json'
+              - 'vite.config.*'
+              - 'package.json'
+              - 'bun.lock'
+              - 'bun.lockb'
+            ci_config:
+              - '.github/**'
+              - 'scripts/ci/**'
+
+      - name: Resolve Change Flags
+        id: flags
+        shell: bash
+        env:
+          LEVEL: ${{ inputs.level }}
+          PR_ACTION: ${{ github.event.action }}
+          FILTER_DOCUMENTATION: ${{ steps.filter.outputs.documentation }}
+          FILTER_FRONTEND: ${{ steps.filter.outputs.frontend }}
+          FILTER_FRONTEND_FILES: ${{ steps.filter.outputs.frontend_files }}
+          FILTER_RUST: ${{ steps.filter.outputs.rust }}
+          FILTER_E2E: ${{ steps.filter.outputs.e2e }}
+          FILTER_LAYOUT_GEOMETRY: ${{ steps.filter.outputs.layout_geometry }}
+          FILTER_CI_CONFIG: ${{ steps.filter.outputs.ci_config }}
+        run: |
+          if [ "$LEVEL" = "pr" ]; then
+            echo "documentation=${FILTER_DOCUMENTATION}" >> "$GITHUB_OUTPUT"
+            echo "frontend=${FILTER_FRONTEND}" >> "$GITHUB_OUTPUT"
+            {
+              echo "frontend_files<<EOF"
+              echo "$FILTER_FRONTEND_FILES"
+              echo "EOF"
+            } >> "$GITHUB_OUTPUT"
+            echo "rust=${FILTER_RUST}" >> "$GITHUB_OUTPUT"
+            echo "e2e=${FILTER_E2E}" >> "$GITHUB_OUTPUT"
+            echo "layout_geometry=${FILTER_LAYOUT_GEOMETRY}" >> "$GITHUB_OUTPUT"
+            echo "ci_config=${FILTER_CI_CONFIG}" >> "$GITHUB_OUTPUT"
+            if [ "$PR_ACTION" = "opened" ]; then
+              echo "is_opened=true" >> "$GITHUB_OUTPUT"
+            else
+              echo "is_opened=false" >> "$GITHUB_OUTPUT"
+            fi
+          else
+            echo "No path filters at level '${LEVEL}': every job runs."
+            for key in documentation frontend rust e2e layout_geometry ci_config; do
+              echo "${key}=true" >> "$GITHUB_OUTPUT"
+            done
+            echo "frontend_files=" >> "$GITHUB_OUTPUT"
+            echo "is_opened=false" >> "$GITHUB_OUTPUT"
+          fi
+
+  check-docs:
+    name: Documentation Quality Gate
+    needs: [detect-changes]
+    if: ${{ inputs.level != 'pr' || needs.detect-changes.outputs.documentation == 'true' || needs.detect-changes.outputs.ci_config == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+
+      - name: Documentation Parity & Integrity Validation
+        shell: bash
+        run: bun run docs:validate
+
+      - name: Markdown Lint
+        shell: bash
+        run: bun run docs:lint
+
+  check-frontend:
+    name: Frontend Quality Gate
+    needs: [detect-changes]
+    if: ${{ inputs.level != 'pr' || needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ci_config == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+
+      - name: TypeScript Check
+        shell: bash
+        run: bun run typecheck
+
+      - name: ESLint
+        shell: bash
+        run: bun run lint
+
+      - name: Run Architecture Tests
+        shell: bash
+        run: bun x vitest run tests/architecture
+
+      - name: Tiered Vitest Execution
+        env:
+          VERIFY_LEVEL: ${{ inputs.level }}
+          IS_OPENED: ${{ needs.detect-changes.outputs.is_opened }}
+          FRONTEND_FILES: ${{ needs.detect-changes.outputs.frontend_files }}
+        shell: bash
+        run: |
+          set -e
+          echo "=== Tiered Vitest Execution ==="
+          echo "Verification level: $VERIFY_LEVEL"
+          echo "PR action opened: $IS_OPENED"
+          echo "Frontend changed files: $FRONTEND_FILES"
+
+          if [ "$VERIFY_LEVEL" != "pr" ]; then
+            echo "Non-PR level: running full unit and integration test suites..."
+            bun x vitest run tests/unit tests/integration
+            exit 0
+          fi
+
+          if [ "$IS_OPENED" = "true" ]; then
+            echo "PR opened: running comprehensive unit and integration test suites..."
+            bun x vitest run tests/unit tests/integration
+            exit 0
+          fi
+
+          # PR synchronize / reopened: evaluate changed files
+          RUN_FULL=false
+
+          if [ -z "$FRONTEND_FILES" ]; then
+            echo "No specific frontend files detected. Falling back to full test suite..."
+            RUN_FULL=true
+          else
+            for file in $FRONTEND_FILES; do
+              case "$file" in
+                package.json|bun.lockb|bun.lock|tsconfig*.json|vite.config.*|eslint.config.*|scripts/*|scripts/**|.github/*|.github/**|*/types/*|*types.ts|*types.d.ts|src/common/*|src/common/**|tests/*|tests/**)
+                  echo "Detected configuration, test suite, shared, or core types change in: $file"
+                  RUN_FULL=true
+                  break
+                  ;;
+              esac
+            done
+          fi
+
+          if [ "$RUN_FULL" = "true" ]; then
+            echo "Triggering full unit and integration test suites due to configuration/shared/test changes..."
+            bun x vitest run tests/unit tests/integration
+          else
+            echo "Running related unit and integration tests for modified frontend components/functions..."
+            set -o pipefail
+            bun x vitest related --run --exclude "tests/smoke/**" --exclude "tests/e2e/**" $FRONTEND_FILES 2>&1 | tee vitest_related.log
+            RELATED_EXIT=${PIPESTATUS[0]}
+
+            if [ $RELATED_EXIT -ne 0 ]; then
+              echo "::error::vitest related run failed with code $RELATED_EXIT"
+              exit $RELATED_EXIT
+            fi
+
+            if grep -q "No test files found" vitest_related.log || grep -q "No tests found" vitest_related.log; then
+              echo "No related test files found for changed components. Falling back to full unit and integration suite..."
+              bun x vitest run tests/unit tests/integration
+            else
+              echo "Related tests passed successfully."
+            fi
+          fi
+
+  check-rust:
+    name: Rust Quality Gate
+    needs: [detect-changes]
+    if: ${{ inputs.level != 'pr' || needs.detect-changes.outputs.rust == 'true' || needs.detect-changes.outputs.ci_config == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          components: rustfmt, clippy
+          install-linux-deps: "true"
+
+      - name: Check Formatting
+        shell: bash
+        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
+
+      - name: Run Clippy
+        shell: bash
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+
+      - name: Run Rust Architecture Tests
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml --test architecture_tests
+
+      - name: Run Rust Test Suite
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml
+
+      - name: Regenerate TypeScript Bindings
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing
+
+      - name: Check Bindings Drift
+        shell: bash
+        run: |
+          if ! git diff --exit-code -- src/bindings; then
+            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types. Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
+            exit 1
+          fi
+          if git status --porcelain -- src/bindings | grep -q '^??'; then
+            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types (new untracked files). Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
+            git status --porcelain -- src/bindings
+            exit 1
+          fi
+
+  check-e2e:
+    name: E2E Smoke Tests
+    needs: [detect-changes]
+    if: >-
+      ${{ inputs.level != 'pr' ||
+          ((needs.detect-changes.outputs.frontend == 'true' ||
+            needs.detect-changes.outputs.rust == 'true' ||
+            needs.detect-changes.outputs.e2e == 'true' ||
+            needs.detect-changes.outputs.ci_config == 'true' ||
+            needs.detect-changes.outputs.is_opened == 'true') &&
+           (needs.detect-changes.outputs.documentation != 'true' ||
+            needs.detect-changes.outputs.frontend == 'true' ||
+            needs.detect-changes.outputs.rust == 'true' ||
+            needs.detect-changes.outputs.e2e == 'true' ||
+            needs.detect-changes.outputs.ci_config == 'true')) }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      # Rust is required here only for `cargo test --test smoke_test` (part of `bun run test:smoke`).
+      - uses: ./.github/actions/setup-rust
+        with:
+          install-linux-deps: "true"
+
+      - name: Run Smoke Test Suite
+        shell: bash
+        run: bun run test:smoke
+
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Run Reports Print E2E Spec
+        shell: bash
+        run: bun run test:e2e:print
+
+  check-layout-geometry:
+    name: Layout Geometry E2E
+    needs: [detect-changes]
+    if: ${{ inputs.level != 'pr' || needs.detect-changes.outputs.layout_geometry == 'true' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Run Layout Alignment Geometry E2E Spec
+        shell: bash
+        run: bun x playwright test tests/e2e/specs/layout-alignment-geometry.spec.ts --config=tests/e2e/config/playwright.config.ts
+
+  # ── main level and above ────────────────────────────────────────────────────
+
+  e2e-full:
+    name: E2E Full Suite
+    if: ${{ inputs.level != 'pr' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - uses: ./.github/actions/setup-playwright
+
+      - name: Run Full Playwright Suite
+        shell: bash
+        run: bun run test:e2e
+
+      - name: Upload Playwright Test Results
+        if: failure()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-full-results
+          path: test-results/
+          if-no-files-found: ignore
+          retention-days: 7
+
+  coverage-frontend-unit:
+    name: Unit Tests (Vitest)
+    if: ${{ inputs.level != 'pr' }}
+    needs: [check-frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - name: Run Unit Tests
+        uses: ./.github/actions/test-frontend
+        with:
+          suite: unit
+          coverage: "true"
+
+  coverage-frontend-integration:
+    name: Integration Tests (Vitest)
+    if: ${{ inputs.level != 'pr' }}
+    needs: [check-frontend]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - name: Run Integration Tests
+        uses: ./.github/actions/test-frontend
+        with:
+          suite: integration
+          coverage: "true"
+
+  coverage-rust-unit:
+    name: Unit Tests (Rust)
+    if: ${{ inputs.level != 'pr' }}
+    needs: [check-rust]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          install-linux-deps: "true"
+          shared-key: tauri-coverage
+      - name: Run Rust Unit Tests
+        uses: ./.github/actions/test-rust
+        with:
+          suite: unit
+          run-coverage: "true"
+          fail-under: "40"
+
+  coverage-rust-integration:
+    name: Integration Tests (Rust)
+    if: ${{ inputs.level != 'pr' }}
+    needs: [check-rust]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          install-linux-deps: "true"
+          shared-key: tauri-coverage
+      - name: Run Rust Integration Tests
+        uses: ./.github/actions/test-rust
+        with:
+          suite: integration
+          run-coverage: "true"
+          fail-under: "40"
+
+  reports:
+    name: Test & Coverage Reports
+    if: >-
+      ${{ !cancelled() && inputs.level != 'pr' &&
+          needs.coverage-frontend-unit.result == 'success' &&
+          needs.coverage-frontend-integration.result == 'success' &&
+          needs.coverage-rust-unit.result == 'success' &&
+          needs.coverage-rust-integration.result == 'success' }}
+    needs:
+      - coverage-frontend-unit
+      - coverage-frontend-integration
+      - coverage-rust-unit
+      - coverage-rust-integration
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      checks: write
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - name: Generate Reports and Enforce Coverage
+        uses: ./.github/actions/generate-test-reports
+        with:
+          gh-token: ${{ secrets.AUTOMATION_TOKEN || secrets.GITHUB_TOKEN }}
+          coverage-threshold: "40"
+          enforce-coverage: "true"
+
+  build:
+    name: Build Application
+    if: ${{ inputs.level != 'pr' }}
+    needs: [reports]
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-frontend
+      - name: Build Application
+        shell: bash
+        run: bun run build
+      - name: Build Web Application & PWA
+        shell: bash
+        run: bun run build:web
+
+  warm-rust-cache:
+    name: Warm Rust Cache
+    if: ${{ inputs.level != 'pr' && github.event_name == 'push' && github.ref == 'refs/heads/main' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ inputs.ref }}
+      - uses: ./.github/actions/setup-rust
+        with:
+          components: clippy
+          install-linux-deps: "true"
+          cache-save-if: "true"
+      - name: Build Clippy Artifacts
+        shell: bash
+        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
+      - name: Build Rust Test Targets
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml --no-run
+
+  # ── release level ───────────────────────────────────────────────────────────
+
+  build-tauri:
+    name: Build Tauri Packages
+    if: ${{ inputs.level == 'release' }}
+    needs:
+      - check-docs
+      - check-frontend
+      - check-rust
+      - check-e2e
+      - check-layout-geometry
+      - e2e-full
+      - reports
+      - build
+    uses: ./.github/workflows/build-tauri.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      version: ${{ inputs.version }}
+
+  build-web:
+    name: Build Web App
+    if: ${{ inputs.level == 'release' }}
+    needs:
+      - check-docs
+      - check-frontend
+      - check-rust
+      - check-e2e
+      - check-layout-geometry
+      - e2e-full
+      - reports
+      - build
+    uses: ./.github/workflows/build-web.yml
+    with:
+      ref: ${{ inputs.ref || github.sha }}
+      version: ${{ inputs.version }}
+
+  # ── result collection and summary ───────────────────────────────────────────
+
+  summary:
+    name: Verification Summary
+    if: ${{ always() }}
+    needs:
+      - detect-changes
+      - check-docs
+      - check-frontend
+      - check-rust
+      - check-e2e
+      - check-layout-geometry
+      - e2e-full
+      - coverage-frontend-unit
+      - coverage-frontend-integration
+      - coverage-rust-unit
+      - coverage-rust-integration
+      - reports
+      - build
+      - warm-rust-cache
+      - build-tauri
+      - build-web
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      detect_changes_result: ${{ steps.collect.outputs.detect_changes_result }}
+      check_docs_result: ${{ steps.collect.outputs.check_docs_result }}
+      check_frontend_result: ${{ steps.collect.outputs.check_frontend_result }}
+      check_rust_result: ${{ steps.collect.outputs.check_rust_result }}
+      check_e2e_result: ${{ steps.collect.outputs.check_e2e_result }}
+      check_layout_geometry_result: ${{ steps.collect.outputs.check_layout_geometry_result }}
+      documentation: ${{ steps.collect.outputs.documentation }}
+      frontend: ${{ steps.collect.outputs.frontend }}
+      rust: ${{ steps.collect.outputs.rust }}
+      e2e: ${{ steps.collect.outputs.e2e }}
+      layout_geometry: ${{ steps.collect.outputs.layout_geometry }}
+      ci_config: ${{ steps.collect.outputs.ci_config }}
+      is_opened: ${{ steps.collect.outputs.is_opened }}
+    steps:
+      - name: Collect Gate Results
+        id: collect
+        shell: bash
+        env:
+          DETECT_CHANGES_RES: ${{ needs.detect-changes.result }}
+          CHECK_DOCS_RES: ${{ needs.check-docs.result }}
+          CHECK_FRONTEND_RES: ${{ needs.check-frontend.result }}
+          CHECK_RUST_RES: ${{ needs.check-rust.result }}
+          CHECK_E2E_RES: ${{ needs.check-e2e.result }}
+          LAYOUT_GEOMETRY_RES: ${{ needs.check-layout-geometry.result }}
+          DOCS_CHANGED: ${{ needs.detect-changes.outputs.documentation }}
+          FRONTEND_CHANGED: ${{ needs.detect-changes.outputs.frontend }}
+          RUST_CHANGED: ${{ needs.detect-changes.outputs.rust }}
+          E2E_CHANGED: ${{ needs.detect-changes.outputs.e2e }}
+          LAYOUT_GEOMETRY_CHANGED: ${{ needs.detect-changes.outputs.layout_geometry }}
+          CI_CONFIG_CHANGED: ${{ needs.detect-changes.outputs.ci_config }}
+          IS_OPENED: ${{ needs.detect-changes.outputs.is_opened }}
+        run: |
+          {
+            echo "detect_changes_result=$DETECT_CHANGES_RES"
+            echo "check_docs_result=$CHECK_DOCS_RES"
+            echo "check_frontend_result=$CHECK_FRONTEND_RES"
+            echo "check_rust_result=$CHECK_RUST_RES"
+            echo "check_e2e_result=$CHECK_E2E_RES"
+            echo "check_layout_geometry_result=$LAYOUT_GEOMETRY_RES"
+            echo "documentation=$DOCS_CHANGED"
+            echo "frontend=$FRONTEND_CHANGED"
+            echo "rust=$RUST_CHANGED"
+            echo "e2e=$E2E_CHANGED"
+            echo "layout_geometry=$LAYOUT_GEOMETRY_CHANGED"
+            echo "ci_config=$CI_CONFIG_CHANGED"
+            echo "is_opened=$IS_OPENED"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Write Verification Summary
+        if: ${{ inputs.level != 'pr' }}
+        shell: bash
+        env:
+          LEVEL: ${{ inputs.level }}
+          REF: ${{ inputs.ref || github.ref }}
+          EVENT_NAME: ${{ github.event_name }}
+          DETECT_CHANGES_RES: ${{ needs.detect-changes.result }}
+          CHECK_DOCS_RES: ${{ needs.check-docs.result }}
+          CHECK_FRONTEND_RES: ${{ needs.check-frontend.result }}
+          CHECK_RUST_RES: ${{ needs.check-rust.result }}
+          CHECK_E2E_RES: ${{ needs.check-e2e.result }}
+          LAYOUT_GEOMETRY_RES: ${{ needs.check-layout-geometry.result }}
+          E2E_FULL_RES: ${{ needs.e2e-full.result }}
+          COVERAGE_FRONTEND_UNIT_RES: ${{ needs.coverage-frontend-unit.result }}
+          COVERAGE_FRONTEND_INTEGRATION_RES: ${{ needs.coverage-frontend-integration.result }}
+          COVERAGE_RUST_UNIT_RES: ${{ needs.coverage-rust-unit.result }}
+          COVERAGE_RUST_INTEGRATION_RES: ${{ needs.coverage-rust-integration.result }}
+          REPORTS_RES: ${{ needs.reports.result }}
+          BUILD_RES: ${{ needs.build.result }}
+          WARM_RUST_CACHE_RES: ${{ needs.warm-rust-cache.result }}
+          BUILD_TAURI_RES: ${{ needs.build-tauri.result }}
+          BUILD_WEB_RES: ${{ needs.build-web.result }}
+        run: |
+          {
+            echo "## Verification summary — ${LEVEL}"
+            echo ""
+            echo "- Ref: \`${REF}\`"
+            echo "- Event: \`${EVENT_NAME}\`"
+            echo ""
+            echo "| Job | Result |"
+            echo "| --- | --- |"
+            echo "| Detect Changes | ${DETECT_CHANGES_RES} |"
+            echo "| Documentation Quality Gate | ${CHECK_DOCS_RES} |"
+            echo "| Frontend Quality Gate | ${CHECK_FRONTEND_RES} |"
+            echo "| Rust Quality Gate | ${CHECK_RUST_RES} |"
+            echo "| E2E Smoke Tests | ${CHECK_E2E_RES} |"
+            echo "| Layout Geometry E2E | ${LAYOUT_GEOMETRY_RES} |"
+            echo "| E2E Full Suite | ${E2E_FULL_RES} |"
+            echo "| Unit Tests (Vitest) | ${COVERAGE_FRONTEND_UNIT_RES} |"
+            echo "| Integration Tests (Vitest) | ${COVERAGE_FRONTEND_INTEGRATION_RES} |"
+            echo "| Unit Tests (Rust) | ${COVERAGE_RUST_UNIT_RES} |"
+            echo "| Integration Tests (Rust) | ${COVERAGE_RUST_INTEGRATION_RES} |"
+            echo "| Test & Coverage Reports | ${REPORTS_RES} |"
+            echo "| Build Application | ${BUILD_RES} |"
+            echo "| Warm Rust Cache | ${WARM_RUST_CACHE_RES} |"
+            echo "| Build Tauri Packages | ${BUILD_TAURI_RES} |"
+            echo "| Build Web App | ${BUILD_WEB_RES} |"
+          } >> "$GITHUB_STEP_SUMMARY"

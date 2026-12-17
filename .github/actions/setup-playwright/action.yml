@@ -1,0 +1,36 @@
+name: Setup Playwright Browsers
+description: Installs Playwright Chromium system dependencies and browser binary with download retries
+
+inputs:
+  browsers:
+    description: Browser names passed to `playwright install` (default chromium)
+    required: false
+    default: chromium
+
+runs:
+  using: composite
+  steps:
+    - name: Install Playwright Chromium System Dependencies
+      shell: bash
+      run: bun x playwright install-deps ${{ inputs.browsers }}
+
+    - name: Install Playwright Chromium
+      shell: bash
+      env:
+        PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
+      run: |
+        for attempt in 1 2 3; do
+          echo "Chromium download attempt: $attempt/3"
+
+          if bun x playwright install ${{ inputs.browsers }}; then
+            exit 0
+          fi
+
+          if [ "$attempt" -lt 3 ]; then
+            echo "::warning::Chromium download failed; retrying in $((attempt * 10)) seconds."
+            sleep "$((attempt * 10))"
+          fi
+        done
+
+        echo "::error::Failed to install Playwright Chromium after 3 attempts."
+        exit 1
