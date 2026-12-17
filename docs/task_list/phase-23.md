@@ -433,6 +433,7 @@ CI on Linux on demand only.
   the same steps as the PR gate and stops at the first failure.
 - **Acceptance:** a Rust type change without regenerated bindings fails the PR gate; `bun run verify` exits non-zero
   when any step fails; `check` and `test:quality` are gone from `package.json`, `AGENTS.md` and the rules.
+- **Done:** #172
 
 ### P23-07 — One verification ladder for PR, `main` and release
 

@@ -21,7 +21,7 @@ export default [
             "coverage",
             "src-tauri",
             "node_modules",
-            "scripts",
+            "scripts/**/*.js",
             ".stryker-sandbox",
             ".stryker-tmp",
             "reports",

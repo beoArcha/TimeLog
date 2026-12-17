@@ -223,6 +223,23 @@ jobs:
         shell: bash
         run: cargo test --manifest-path src-tauri/Cargo.toml
 
+      - name: Regenerate TypeScript Bindings
+        shell: bash
+        run: cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing
+
+      - name: Check Bindings Drift
+        shell: bash
+        run: |
+          if ! git diff --exit-code -- src/bindings; then
+            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types. Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
+            exit 1
+          fi
+          if git status --porcelain -- src/bindings | grep -q '^??'; then
+            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types (new untracked files). Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
+            git status --porcelain -- src/bindings
+            exit 1
+          fi
+
   check-e2e:
     name: E2E Smoke Tests
     needs: [detect-changes]

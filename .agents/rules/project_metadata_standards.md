@@ -109,7 +109,7 @@ When changing metadata fields manually:
 4. Run project verification:
 
    ```bash
-   bun run check
+   bun run verify
    ```
 
 ---
@@ -121,4 +121,4 @@ Before committing changes related to versions or branding:
 - [ ] `metadata.json` contains the intended version and metadata values.
 - [ ] `bun run metadata:check` exits with status `0` (`[OK] All project files are in sync with metadata.json.`).
 - [ ] `bun run docs:validate` passes.
-- [ ] `bun run check` passes without TypeScript, ESLint, or Rust Clippy warnings.
+- [ ] `bun run verify` passes (typecheck, lint, Rust clippy/fmt, and tests included).
