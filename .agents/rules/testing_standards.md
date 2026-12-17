@@ -156,3 +156,16 @@ Architecture tests enforce explicit project-wide constraints, not subjective cod
 - Architecture tests must include positive cases for valid patterns and negative cases for prohibited patterns.
 - When a rule uses AST analysis, prefer syntax-aware inspection over broad regular expressions whenever practical.
 - Architecture tests must themselves remain maintainable and follow the project's code quality standards.
+
+## 13. Manual Verification Card (`P<N>-90`)
+
+Every roadmap phase ends with a manual verification card, `P<N>-90` in `docs/task_list/phase-<N>.md`. Automated suites prove the code; this card proves the phase gate in `MASTERMAP.md` holds for a real user.
+
+- **An agent runs it.** It drives the real application, not test doubles:
+  - CLI: the compiled `oxy` binary against a temporary SQLite file passed with `--db` (never the user's database), recording each command, exit code, stdout and stderr.
+  - Browser runtime: `bun run dev` driven through the preview or browser MCP tools, with seeded data, keyboard-only paths and screenshots.
+  - Desktop-only behavior (tray, window, native dialogs) that no agent tool can reach is listed for the user instead of being skipped silently.
+- **Evidence is committed** to `docs/reviews/phase-<N>-gate-<yyyy-mm>/` (`README.md`, `shots/` as WebP, `transcripts/`), with portable paths only (`%TEMP%` placeholders, no user directories).
+- **Every gate sentence gets a verdict**: pass or fail, each with linked evidence. A failure becomes a new card in the same phase or an explicit, user-approved deferral; it is never closed as done.
+- **It depends on every other card** in the phase and is the only card that may flip the phase status in `MASTERMAP.md`.
+- **It does not replace** the automated suites in section 11 and `development_workflow_standards.md` section 2.5; it runs after them.
