@@ -573,6 +573,7 @@ CI on Linux on demand only.
   `Verified against main <sha> on <date>` line that the phase verification card refreshes.
 - **Acceptance:** `docs:validate` passes; the manifesto contains no MUST-style agent instructions; every hand-typed
   count named in M2–M4 is gone or generated.
+- **Done:** #171
 
 ### P23-14 — Slim roadmap
 
