@@ -202,7 +202,7 @@ bun run docs:validate
 
 ### Contributing & Releases
 
-Pull requests target `main`, which accepts changes only through a pull request whose `PR Gate (Unified Check)` and `Codacy Static Code Analysis` checks are green. Keep each PR to one feature or fix and leave version bumps out of documentation and feature PRs.
+Pull requests target `main`, which accepts changes only through a pull request whose `PR Gate (Unified Check)` and `Codacy Static Code Analysis` checks are green. Keep each PR to one feature or fix and leave version bumps out of documentation and feature PRs. The branch rules are kept in [`.github/rulesets/main.json`](.github/rulesets/main.json); after changing that file, the owner applies it with `gh api -X PUT repos/{owner}/{repo}/rulesets/<id> --input .github/rulesets/main.json` (or `-X POST repos/{owner}/{repo}/rulesets` the first time).
 
 Releases are tags on `main`. Dispatch the `Release` workflow on `main` with a SemVer 2.0.0 `version` input (and `prerelease: true` for a release candidate):
 

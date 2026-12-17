@@ -113,7 +113,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | FLOW-04 | G | Alt+digit follows the visible tabs | Small | — | TODO |
 | FLOW-03 | G | Keyboard-operable sidebar | Medium | — | TODO |
 | P23-04 | H | Codacy configured for this repository | Small | — | DONE |
-| P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | TODO |
+| P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | IN PROGRESS (owner applies the ruleset) |
 | P23-06 | H | Bindings drift check and one local `verify` command | Small | — | DONE |
 | P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | DONE |
 | P23-08 | H | Releases tagged from `main` | Medium | P23-07 | DONE |
