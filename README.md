@@ -200,6 +200,19 @@ bun run verify
 bun run docs:validate
 ```
 
+### Contributing & Releases
+
+Pull requests target `main`, which accepts changes only through a pull request whose `PR Gate (Unified Check)` and `Codacy Static Code Analysis` checks are green. Keep each PR to one feature or fix and leave version bumps out of documentation and feature PRs.
+
+Releases are tags on `main`. Dispatch the `Release` workflow on `main` with a SemVer 2.0.0 `version` input (and `prerelease: true` for a release candidate):
+
+```bash
+gh workflow run release.yml --ref main -f version=1.15.0
+gh workflow run release.yml --ref main -f version=1.15.0-rc.1 -f prerelease=true
+```
+
+The workflow validates the version and refuses an existing tag, sets the version on the runner without committing to `main`, runs the `release` verification level once on that commit, tags `app-v<version>`, publishes the GitHub Release with the built artifacts and SHA-256 checksums, and deploys GitHub Pages. Pre-releases (`prerelease: true`) never deploy Pages. A hotfix branches from the release tag only when needed and is released the same way from that branch; pass `deploy_pages=false` to skip the Pages deployment when an older tag must not replace the live site.
+
 ---
 
 ## Documentation

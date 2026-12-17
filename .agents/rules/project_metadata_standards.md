@@ -71,23 +71,19 @@ Tauri, Rust Cargo, and npm/bun require individual configuration files. The synch
 
 ## 4. How to Update Metadata & Versions
 
-### 4.1. Automatic Version Bumping (CI / Workflows)
+### 4.1. Releases and Versioning
 
-For routine release or development version increments:
+There is one versioning rule: a release is a GitHub tag (`app-v<version>`) on a commit of `main`. There is no long-lived `release` branch and no even/odd minor rule; version bumps do not travel in documentation or feature pull requests.
 
-- Bump main branch (even minor):
+The `Release` workflow takes the version once as input and runs the version-setting script on the runner:
 
-  ```bash
-  bun scripts/bump_versions.js --main
-  ```
+```bash
+bun scripts/bump_versions.js --set <version>
+```
 
-- Bump release branch (odd minor):
+The script validates the SemVer string, updates `metadata.json` (setting `version` and the matching `major`, `minor` and `release` fields) and runs `scripts/sync_metadata.js`. Because `main` accepts changes only through pull requests, the workflow does not commit to `main`: the tag points at the existing commit, and the release builds apply the requested version on the runner.
 
-  ```bash
-  bun scripts/bump_versions.js --release
-  ```
-
-This script updates `metadata.json` and automatically triggers `scripts/sync_metadata.js`.
+To ship a hotfix, branch from the release tag only when needed and run the same `Release` workflow from that branch.
 
 ### 4.2. Manual Metadata Updates (Author, Descriptions, URLs)
 

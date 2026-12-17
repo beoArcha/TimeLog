@@ -20,35 +20,35 @@ runs:
   steps:
     # Artifact downloads continue on error so summary can still render partial reports
     - name: Download Unit Test Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       continue-on-error: true
       with:
         name: coverage-unit
         path: coverage-reports/unit
 
     - name: Download Integration Test Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       continue-on-error: true
       with:
         name: coverage-integration
         path: coverage-reports/integration
 
     - name: Download Rust Unit Test Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       continue-on-error: true
       with:
         name: coverage-rust-unit
         path: coverage-reports/rust-unit
 
     - name: Download Rust Integration Test Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       continue-on-error: true
       with:
         name: coverage-rust-integration
         path: coverage-reports/rust-integration
 
     - name: Download Rust Combined Artifacts
-      uses: actions/download-artifact@v4
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
       continue-on-error: true
       with:
         name: coverage-rust
@@ -56,7 +56,7 @@ runs:
 
     # Publishes JUnit results into GitHub Actions Checks tab
     - name: Publish Test Results (Checks Tab)
-      uses: dorny/test-reporter@v1
+      uses: dorny/test-reporter@3eeb9fc888e82e8be2fb356bbeec2750231672bc # v1
       continue-on-error: true
       with:
         name: Test Suite Results

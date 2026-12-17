@@ -2,6 +2,21 @@ name: Release
 
 on:
   workflow_dispatch:
+    inputs:
+      version:
+        description: "Release version (SemVer, e.g. 1.15.0 or 1.15.0-rc.1)"
+        required: true
+        type: string
+      prerelease:
+        description: "Mark the GitHub release as a pre-release"
+        required: false
+        type: boolean
+        default: false
+      deploy_pages:
+        description: "Deploy GitHub Pages after publishing (set false for a hotfix from an older tag)"
+        required: false
+        type: boolean
+        default: true
 
 concurrency:
   group: release
@@ -12,7 +27,7 @@ permissions:
 
 jobs:
   # ──────────────────────────────────────────────
-  # Checking commit & release metadata
+  # Resolve, validate and apply the release version on the runner
   # ──────────────────────────────────────────────
   prepare:
     name: Resolve release commit
@@ -23,48 +38,63 @@ jobs:
       tag: ${{ steps.meta.outputs.tag }}
 
     steps:
-      # Always force checkout of the release branch regardless of UI dispatch selection
-      - name: Checkout release branch
-        uses: actions/checkout@v4
+      - name: Checkout release commit
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
-          ref: release
+          ref: ${{ github.sha }}
           fetch-depth: 0
 
-      - name: Read version and validate
+      - name: Setup Bun
+        uses: oven-sh/setup-bun@0c5077e51419868618aeaa5fe8019c62421857d6 # v2
+
+      - name: Validate version, refuse existing tag and set version on runner
         id: meta
         shell: bash
+        env:
+          VERSION_INPUT: ${{ inputs.version }}
         run: |
-          SHA=$(git rev-parse HEAD)
-          VERSION=$(jq -r .version package.json)
+          set -euo pipefail
+          VERSION="${VERSION_INPUT}"
           TAG="app-v${VERSION}"
-          MINOR=$(echo "$VERSION" | cut -d. -f2)
 
-          # Release branches enforce odd minor version numbers, main uses even
-          if [ $((MINOR % 2)) -eq 0 ]; then
-            echo "::error::Branch 'release' has version ${VERSION} (even minor). Run 'Promote to Release' first."
+          if ! bun scripts/bump_versions.js --validate "$VERSION"; then
+            echo "::error::Invalid version '${VERSION_INPUT}'. Use SemVer 2.0.0 MAJOR.MINOR.PATCH with optional pre-release or build identifiers (for example 1.15.0 or 1.15.0-rc.1)."
             exit 1
           fi
 
-          # Prevent overwriting an already published git tag
           if git ls-remote --exit-code --tags origin "refs/tags/${TAG}" > /dev/null 2>&1; then
-            echo "::error::Tag ${TAG} already exists. Run 'Promote to Release' to bump the version first."
+            echo "::error::Tag ${TAG} already exists. Choose a new version before releasing."
             exit 1
           fi
 
+          # Set the version once on the runner. main requires pull requests, so the
+          # workflow token does not push a version commit; the tag points at this commit as-is.
+          bun scripts/bump_versions.js --set "$VERSION"
+          ACTUAL=$(jq -r .version metadata.json)
+          if [ "$ACTUAL" != "$VERSION" ]; then
+            echo "::error::Version setting failed: metadata.json has '${ACTUAL}', expected '${VERSION}'."
+            exit 1
+          fi
+
+          SHA=$(git rev-parse HEAD)
           {
             echo "sha=${SHA}"
             echo "version=${VERSION}"
             echo "tag=${TAG}"
           } >> "$GITHUB_OUTPUT"
 
-          echo "Releasing ${TAG} from ${SHA}"
+          echo "Releasing ${TAG} from ${SHA} (version applied on runner, nothing committed)"
 
   # ──────────────────────────────────────────────
-  # Fast Release Pre-Flight Verification Gate
+  # One release-level verification ladder, including the Tauri and web builds
   # ──────────────────────────────────────────────
   pre-flight:
     name: Pre-Flight Gate
     needs: prepare
+    permissions:
+      contents: read
+      pull-requests: read
+      checks: write
     uses: ./.github/workflows/verify.yml
     with:
       level: release
@@ -73,32 +103,11 @@ jobs:
     secrets: inherit
 
   # ──────────────────────────────────────────────
-  # Build for Windows, macOS, Linux
-  # ──────────────────────────────────────────────
-  build-tauri:
-    name: Build Packages
-    needs: [prepare, pre-flight]
-    uses: ./.github/workflows/build-tauri.yml
-    with:
-      ref: ${{ needs.prepare.outputs.sha }}
-      version: ${{ needs.prepare.outputs.version }}
-
-  # ──────────────────────────────────────────────
-  # Build Web Application & PWA
-  # ──────────────────────────────────────────────
-  build-web:
-    name: Build Web App
-    needs: [prepare, pre-flight]
-    uses: ./.github/workflows/build-web.yml
-    with:
-      ref: ${{ needs.prepare.outputs.sha }}
-
-  # ──────────────────────────────────────────────
-  # Tag on GitHub Release
+  # Tag and GitHub Release from the artifacts built by verify level release
   # ──────────────────────────────────────────────
   publish:
     name: Tag & GitHub Release
-    needs: [prepare, build-tauri, build-web]
+    needs: [prepare, pre-flight]
     runs-on: ubuntu-latest
     permissions:
       contents: write
@@ -107,10 +116,11 @@ jobs:
       TAG: ${{ needs.prepare.outputs.tag }}
       SHA: ${{ needs.prepare.outputs.sha }}
       VERSION: ${{ needs.prepare.outputs.version }}
+      PRERELEASE: ${{ inputs.prerelease }}
 
     steps:
       - name: Download all artifacts
-        uses: actions/download-artifact@v4
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4
         with:
           pattern: tauri-artifacts-*
           path: release-assets
@@ -164,33 +174,42 @@ jobs:
             echo ""
             echo "| File | SHA-256 Checksum |"
             echo "| :--- | :--- |"
-            awk '{print "| `" $2 "` | `" $1 "` |"}' release-assets/SHA256SUMS.txt
+            awk '{print "| `" $2 "` | `" $1 "`"}' release-assets/SHA256SUMS.txt
             echo ""
           } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Create tag and GitHub Release
         shell: bash
         run: |
-          # Passing full SHA ensures the tag is anchored to the exact validated commit
-          gh release create "$TAG" release-assets/* \
-            --repo "$GITHUB_REPOSITORY" \
-            --target "$SHA" \
-            --title "oXyFlow TimeLog v${VERSION}" \
+          ARGS=(
+            release-assets/*
+            --repo "$GITHUB_REPOSITORY"
+            --target "$SHA"
+            --title "oXyFlow TimeLog v${VERSION}"
             --generate-notes
+          )
+          if [ "$PRERELEASE" = "true" ]; then
+            ARGS+=(--prerelease)
+          fi
+
+          # Passing full SHA ensures the tag is anchored to the exact validated commit
+          gh release create "$TAG" "${ARGS[@]}"
 
           {
             echo "### Released ${TAG}"
             echo ""
             echo "Commit: \`${SHA}\`"
+            echo "Pre-release: \`${PRERELEASE}\`"
             echo "All release artifacts and \`SHA256SUMS.txt\` published successfully."
           } >> "$GITHUB_STEP_SUMMARY"
 
   # ──────────────────────────────────────────────
-  # Deploy Documentation to GitHub Pages
+  # Deploy Documentation & Web Application to GitHub Pages
   # ──────────────────────────────────────────────
   deploy-pages:
     name: Deploy Wiki & Web App
-    needs: [prepare, publish, build-web]
+    needs: [prepare, publish]
+    if: ${{ !inputs.prerelease && inputs.deploy_pages }}
     permissions:
       contents: read
       pages: write
@@ -198,4 +217,4 @@ jobs:
     uses: ./.github/workflows/pages.yml
     with:
       ref: ${{ needs.prepare.outputs.sha }}
-
+      version: ${{ needs.prepare.outputs.version }}

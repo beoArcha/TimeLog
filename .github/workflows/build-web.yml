@@ -7,13 +7,23 @@ on:
         description: "Git ref or SHA to build"
         type: string
         required: true
+      version:
+        description: "App version override set on the runner (blank keeps the checked-out version)"
+        type: string
+        required: false
+        default: ""
   workflow_dispatch:
     inputs:
       ref:
         description: "Git ref or branch to build"
         type: string
         required: false
-        default: "release"
+        default: "main"
+      version:
+        description: "App version override set on the runner (blank keeps the checked-out version)"
+        type: string
+        required: false
+        default: ""
 
 jobs:
   build:
@@ -22,12 +32,19 @@ jobs:
 
     steps:
       - name: Checkout repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           ref: ${{ inputs.ref || github.ref }}
 
       - name: Setup Frontend
         uses: ./.github/actions/setup-frontend
+
+      - name: Apply release version
+        if: inputs.version != ''
+        shell: bash
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: bun scripts/bump_versions.js --set "$RELEASE_VERSION"
 
       - name: Build Web Application
         run: bun run build:web
@@ -40,7 +57,7 @@ jobs:
           [ -f "dist/manifest.webmanifest" ] || { echo "::error::dist/manifest.webmanifest missing"; exit 1; }
 
       - name: Upload Web Artifact
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: timelog-web
           path: dist/
