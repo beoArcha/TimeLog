@@ -1,0 +1,88 @@
+name: Desktop Smoke (Linux)
+
+on:
+  workflow_dispatch:
+  pull_request:
+    types: [labeled, synchronize]
+
+concurrency:
+  group: desktop-smoke-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  desktop-smoke:
+    name: Desktop Smoke (Linux)
+    if: >-
+      github.event_name == 'workflow_dispatch' ||
+      (github.event_name == 'pull_request' &&
+       ((github.event.action == 'labeled' && github.event.label.name == 'desktop-smoke') ||
+        (github.event.action == 'synchronize' &&
+         contains(github.event.pull_request.labels.*.name, 'desktop-smoke'))))
+    runs-on: ubuntu-22.04
+    timeout-minutes: 30
+    env:
+      CARGO_PROFILE_DEV_DEBUG: 0
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: ./.github/actions/setup-frontend
+
+      - uses: ./.github/actions/setup-rust
+        with:
+          install-linux-deps: "true"
+          shared-key: desktop-smoke-ubuntu-22.04
+
+      - name: Install WebDriver, Virtual Display and D-Bus Packages
+        shell: bash
+        run: |
+          set -e
+          sudo apt-get update -o Acquire::Retries=3
+          sudo apt-get install -y --no-install-recommends \
+            webkit2gtk-driver xvfb xauth dbus dbus-x11 libgl1-mesa-dri libegl1 libgles2
+          command -v WebKitWebDriver
+          command -v xvfb-run
+          command -v dbus-run-session
+
+      - name: Cache tauri-driver
+        id: cache-tauri-driver
+        uses: actions/cache@v4
+        with:
+          path: ~/.cargo/bin/tauri-driver
+          key: tauri-driver-${{ runner.os }}-${{ runner.arch }}-ubuntu-22.04-v2.2.0
+
+      - name: Install tauri-driver
+        if: steps.cache-tauri-driver.outputs.cache-hit != 'true'
+        shell: bash
+        run: cargo install tauri-driver --version 2.2.0 --locked
+
+      - name: Verify tauri-driver
+        shell: bash
+        run: command -v tauri-driver
+
+      - name: Build Tauri Application (debug, no bundle)
+        shell: bash
+        run: bun x tauri build --debug --no-bundle
+
+      - name: Run Desktop Smoke Suite
+        shell: bash
+        env:
+          GDK_BACKEND: x11
+          WEBKIT_DISABLE_COMPOSITING_MODE: "1"
+          WEBKIT_DISABLE_DMABUF_RENDERER: "1"
+          WEBKIT_DISABLE_SANDBOX_THIS_IS_DANGEROUS: "1"
+          LIBGL_ALWAYS_SOFTWARE: "1"
+        run: >-
+          xvfb-run --auto-servernum --server-args="-screen 0 1280x1024x24"
+          dbus-run-session -- bun run test:desktop
+
+      - name: Upload Desktop Smoke Logs and Screenshots
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: desktop-smoke-${{ github.run_id }}-${{ github.run_attempt }}
+          path: test-results/desktop-smoke/
+          if-no-files-found: ignore
+          retention-days: 7

@@ -206,6 +206,7 @@ export function TaskMetrics({
             {isCurrentRunning ? (
               <Button
                 id={`stop-btn-${rootTask.id}`}
+                data-testid={`stop-btn-${rootTask.id}`}
                 variant="destructive"
                 size="icon-xs"
                 onClick={() => {
@@ -224,6 +225,7 @@ export function TaskMetrics({
             ) : (
               <Button
                 id={`start-btn-${rootTask.id}`}
+                data-testid={`start-btn-${rootTask.id}`}
                 variant="default"
                 size="icon-xs"
                 onClick={() => onStartTimer(rootTask.id)}

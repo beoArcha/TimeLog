@@ -14,6 +14,7 @@ This file is the single source of truth for test structure, naming and isolation
 | **Integration** | `tests/integration/`, `src-tauri/tests/integration/` | Routers, persistence, IPC bridge, composite views, daemons, CLI flows | **BDT** | In-memory DB, temp-dir SQLite, mock IPC handlers |
 | **Architecture** | `tests/architecture/`, `src-tauri/tests/architecture/` | AST scanning, boundaries, cycles, max nested ifs, design-system rules | Rule assertions | File-system parsing only |
 | **E2E** | `tests/e2e/` | Complete user journeys in the browser runtime | Page Object Model | Seeded browser storage |
+| **Desktop smoke** | `tests/desktop/` | Short end-to-end flow on the real Tauri desktop app over WebDriver (Linux, on demand) | Page Object Model | Temporary SQLite database via `OXY_DB_PATH` |
 | **Smoke** | `tests/smoke/`, `src-tauri/tests/smoke_test.rs` | App boots, core wiring works | Minimal | As integration |
 
 Architecture tests are organized into decoupled submodules:
