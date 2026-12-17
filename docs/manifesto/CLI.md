@@ -1,5 +1,7 @@
 # CLI Contract & Reference
 
+Verified against main 833023db on 2026-12-17.
+
 ## oXyFlow — `oxy` and the In-App CLI
 
 This document describes the command-line interface as it behaves today: the native `oxy` binary, the same command set running inside the desktop app, and the browser sandbox emulator. Planned behavior is marked **[PLANNED]** and linked to [MASTERMAP.md](MASTERMAP.md). Defects found in review are listed in [Known issues](#11-known-issues), not described as behavior.
@@ -91,7 +93,7 @@ Rules that hold in every mode:
 - Diagnostics use `env_logger` on stderr. The default filter is `error`; `RUST_LOG` overrides it.
 - Interactive prompts ([section 5.3](#53-interactive-prompts)) are written to stdout and appear only when stdin is a terminal, machine mode is off and `--exact` is absent.
 - In machine mode, clap parse errors become JSON envelopes (`CLI_SYNTAX_UNKNOWN_COMMAND`, `CLI_SYNTAX_INVALID_ARGS`, exit 2). A command group without a subcommand (`oxy --machine task`) still prints clap's plain help to stderr with exit 2.
-- The CLI writes no ANSI color codes. `NO_COLOR` is not read.
+- The CLI writes no ANSI color codes. In a terminal, a non-empty `NO_COLOR` switches table separators from the rich Unicode line to plain `-`.
 
 ### 3.2. Quiet mode (`-q`)
 
@@ -600,10 +602,11 @@ Rates are stored as integer cents; each amount is rounded half-to-even to two de
 | --- | --- |
 | `OXY_DB_PATH` | Database path when `--db` is absent |
 | `OXYTIME_DB_PATH` | Fallback when `OXY_DB_PATH` is unset |
-| `APPDATA` (Windows), `HOME`, `XDG_DATA_HOME` | Base directory of the default database |
+| `APPDATA` or `AppData` (Windows), `HOME`, `XDG_DATA_HOME` | Base directory of the default database |
 | `RUST_LOG` | Log filter for stderr diagnostics (default `error`) |
+| `NO_COLOR` | When non-empty in a terminal, plain `-` table separators instead of Unicode lines |
 
-`TZ` and `NO_COLOR` are not read. The OS timezone comes from the system API.
+`TZ` is not read. The OS timezone comes from the system API.
 
 ---
 
@@ -655,20 +658,7 @@ The CLI review of November 2026 lists confirmed defects with evidence: [`docs/re
 
 ## 12. Planned
 
-| Area | Phase |
-| --- | --- |
-| Data safety in destructive commands | [Phase 23](MASTERMAP.md) |
-| Exporter correctness across formats | [Phase 24](MASTERMAP.md) |
-| Timer, task and log flows | [Phase 25](MASTERMAP.md) |
-| Machine contract hardening | [Phase 26](MASTERMAP.md) |
-| In-app CLI and sandbox parity | [Phase 27](MASTERMAP.md) |
-| Truthful subsystem commands (`doctor --fix`, `sink test`) | [Phase 28](MASTERMAP.md) |
-| ODS on `ReportDocument`, billing view, cross-format consistency test | [Phase 24](MASTERMAP.md) |
-| Human-readable formats (Markdown, print HTML, DOCX), `--lang` | [Phase 29](MASTERMAP.md) |
-| Consistent terminal messages and help | [Phase 30](MASTERMAP.md) |
-| `contentHash`, `--output-dir`, pipeline guide | [Phase 31](MASTERMAP.md) |
-| Browser exporters on `ReportDocument` | [Phase 32](MASTERMAP.md) |
-| Localized terminal messages and error `user` layer | [Phase 33](MASTERMAP.md) |
+Roadmap phases and their goals are in [`MASTERMAP.md`](./MASTERMAP.md); the cards that execute each phase are in [`docs/task_list/`](../task_list/).
 
 ---
 

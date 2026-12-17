@@ -1,5 +1,7 @@
 # Product Naming & Identity Specification
 
+Verified against main 833023db on 2026-12-17.
+
 Canonical specification for product identity, umbrella branding, technical identifiers, allowed variants, abbreviations, and disambiguation across the oXyFlow TimeLog codebase.
 
 ---
@@ -40,7 +42,9 @@ To optimize CLI ergonomics and maintain clean storage keys, specific abbreviatio
 | Abbreviation | Scope | Purpose & Examples |
 | :--- | :--- | :--- |
 | `oxy` | Native CLI binary & command | Primary command-line interface executable (`oxy start`, `oxy status`, `oxy report`). |
-| `oxytime` | Technical shortcut & alias | SQLite database file (`oxytime.db`), localStorage key prefix (`oxytime_*`), environment variable prefix (`OXYTIME_*`), CLI terminal alias. |
+| `oxytime` | Technical shortcut & alias | SQLite database file (`oxytime.db`), localStorage key prefix (`oxytime_*`), fallback database environment variable (`OXYTIME_DB_PATH`), CLI terminal alias. |
+
+The database environment variables are `OXY_DB_PATH` and its fallback `OXYTIME_DB_PATH`, resolved in `src-tauri/src/common/paths.rs`; `OXY_DB_PATH` is the primary one. See [`CLI.md`](CLI.md#92-environment-variables) for the full CLI list.
 
 ---
 
@@ -62,8 +66,9 @@ To eliminate ambiguity and prevent regression to legacy or malformed casing, the
 ## 5. Domain Disambiguation Rule
 
 `TimeLog` serves a dual purpose in this repository:
+
 1. **Product Name**: The application itself (`TimeLog`, built as `timelog.exe` or `TimeLog.app`).
-2. **Domain Entity**: The internal core business model tracking time spent on a task (`TimeLog` struct in Rust `src-tauri/src/engine/domain/time_log.rs`, TypeScript binding `bindings/TimeLog.ts`, feature view `features/timelogs`, database table `time_logs`, columns, and unit tests).
+2. **Domain Entity**: The internal core business model tracking time spent on a task (`TimeLog` struct in Rust `src-tauri/src/types/timelog.rs`, TypeScript binding `src/bindings/TimeLog.ts`, feature view `features/timelogs`, database table `time_logs`, columns, and unit tests).
 
 **Rule**:
 Only the product naming and group attribution are affected by rebranding. Domain entities, database schemas, and API bindings retain their existing domain names (`TimeLog`, `ITimeLogsEngine`, `timeLogs`) without modification.
@@ -102,22 +107,6 @@ The transition to unified naming introduces breaking changes that are accepted w
 
 ---
 
-## 7. Metadata Synchronization Procedure
+## 7. Metadata Synchronization
 
-When altering any project metadata, versions, or author details, adhere to the following sequence:
-
-1. Edit root [`metadata.json`](../../metadata.json) as the Single Source of Truth (SSOT).
-2. Verify constraints against [`docs/manifesto/NAMING.md`](NAMING.md).
-3. Run the synchronization script:
-   ```bash
-   bun run metadata:sync
-   ```
-4. Verify synchronisation integrity:
-   ```bash
-   bun run metadata:check
-   ```
-5. Run documentation and quality validation:
-   ```bash
-   bun run docs:validate
-   bun run check
-   ```
+Metadata changes follow the single-source-of-truth procedure in [`project_metadata_standards.md`](../../.agents/rules/project_metadata_standards.md): [`metadata.json`](../../metadata.json) is the source, and the rule file lists the synchronization and verification commands.

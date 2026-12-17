@@ -1,5 +1,7 @@
 # ENGINEERING.md
 
+Verified against main 833023db on 2026-12-17.
+
 ## Engineering Guide
 
 This document describes the architecture, layer responsibilities and engineering principles of oXyFlow. It is the reference for contributors and reviewers.
@@ -21,7 +23,7 @@ Every engineering decision should improve at least one of the following without 
 - Native User Experience
 - Long-Term Sustainability
 
-When goals conflict, prefer in this order: correctness, maintainability, readability, performance. Never sacrifice architecture for hypothetical optimizations.
+When goals conflict, prefer in this order: correctness, maintainability, readability, performance. Architecture is not traded for hypothetical optimizations.
 
 ---
 
@@ -219,31 +221,7 @@ The in-app CLI (`src/features/cli/`) is integrated through `CliRouter` (`src/com
 
 Test structure, naming and isolation rules: [`testing_standards.md`](../../.agents/rules/testing_standards.md).
 
-Architecture tests (TypeScript: `tests/architecture/`):
-
-| Spec | Protects |
-| --- | --- |
-| `max-nested-ifs` | Cyclomatic complexity; Rule of 3 Ifs (depth >= 3 triggers failure) |
-| `no-nested-ternaries` | Code readability and nesting limit; prohibits nested ternary expressions |
-| `no-raw-html-primitives` | Design-system primitives only in `src/components/ui/` |
-| `no-inline-theme-ternaries` | Theme dependency inversion |
-| `runtime-isolation` | Shared code does not detect the runtime |
-| `engine-boundary`, `persistence-boundary` | Layer boundaries |
-| `circular-dependencies` | No import cycles |
-| `timer-live-calculation` | No ad-hoc elapsed tickers |
-| `root-folder-aliases` | Import alias conventions |
-| `test-governance` | Test naming and DOM-access rules |
-
-Architecture tests (Rust: `src-tauri/tests/architecture/`):
-
-| Suite | Protects |
-| --- | --- |
-| `max_nested_ifs_test` | Cyclomatic complexity; Rule of 3 Ifs (depth >= 3 triggers failure) |
-| `cyclic_dependencies_test` | Zero circular dependencies across core crates |
-| `layer_boundaries_test` | Strict layer isolation (CLI, Engine, Repositories, Types) |
-| `error_handling_test` | Strictly typed domain errors; zero generic errors |
-| `sql_isolation_test` | Raw SQL statements isolated exclusively to `repositories` |
-| `tauri_isolation_test` | Zero Tauri GUI coupling in headless modules |
+Architecture tests guard the boundaries this document describes, once for each runtime. The TypeScript suite ([`tests/architecture/specs/`](../../tests/architecture/specs)) checks module layers and cycles, component and runtime boundaries, raw HTML and motion primitives, theming, i18n dictionaries and quality gates, test governance and the nested-if depth cap ([LIMITS.md](LIMITS.md#nested-if-depth)). The Rust suite ([`src-tauri/tests/architecture/`](../../src-tauri/tests/architecture)) checks module layers, cycles, typed errors, SQL and Tauri isolation, exporter isolation and the report bindings. Each directory holds the specs and is the source of truth for what is enforced.
 
 ### Continuous Integration & PR Quality Gates
 
@@ -254,7 +232,7 @@ Pull requests are verified automatically by `.github/workflows/pr-checks.yml`:
   - `opened`: Runs complete test suites for modified stacks.
   - `synchronize` / `reopened`: Runs selective test suites restricted to changed files and their direct dependents (`vitest related --run`, focused cargo tests).
 - **Architecture Matrix**: Conditionally triggers TypeScript (`tests/architecture/`) or Rust (`src-tauri/tests/architecture/`) AST governance suites based on layer changes.
-- **Documentation Parity**: Changes touching documentation trigger `check-docs` (`bun run docs:validate`), verifying 6-locale parity, link validity, and naming integrity.
+- **Documentation Parity**: Changes touching documentation trigger `check-docs` (`bun run docs:validate`), checking link validity and naming across the manifesto and the public wiki, and file parity across the wiki locale directories under [`docs/wiki/`](../../docs/wiki/). The app's own locale set is `SUPPORTED_LOCALES` in [`src/common/i18n/locales.ts`](../../src/common/i18n/locales.ts); it is separate from the wiki locales.
 - **Unified Status Gate**: A single required status check `pr-gate` acts as the definitive merge gate for human and automated review.
 
 ---
@@ -263,19 +241,7 @@ Pull requests are verified automatically by `.github/workflows/pr-checks.yml`:
 
 oXyFlow TimeLog maintains a living semantic knowledge graph generated via Graphify (`graphify . --directed`). The graph captures AST symbols, calls, imports, type references, and modular communities across both the TypeScript/React frontend and the Rust/Tauri backend.
 
-### Topology Overview
-
-- **Corpus Scale**: 6,799 nodes and 20,362 directed dependency edges across 262 modular communities.
-- **Acyclic Integrity**: 0 circular import cycles detected across core modules, upholding the strict Clean Architecture boundary enforcement.
-- **Edge Integrity**: 100% valid candidate edges with 0 missing or dangling endpoint edges.
-
-### God Nodes & Architectural Hubs
-
-The knowledge graph reveals key structural hubs that anchor the architecture:
-- **Ecosystem Hubs**: `react` (330 connections), `vitest` (287 connections), `@testing-library/react` (167 connections).
-- **Core Domain & Persistence Hubs**: `setup_persistence_test()` (260 connections), `translate()` (202 connections), `cn()` (194 connections), `Persistence` (134 connections), `Button()` (131 connections), `AppError` (131 connections), and `handle_cli()` (126 connections).
-
-These hubs demonstrate high cohesion: styling utilities (`cn`), design system primitives (`Button`), domain errors (`AppError`), localization (`translate`), and persistence abstractions serve as single-responsibility foundations without leaking across runtime boundaries.
+The generated report at `graphify-out/GRAPH_REPORT.md` holds the current corpus scale, edge integrity and the most connected nodes; run `bun run graphify:report` to print it. The graph is rebuilt from source, so the report is the place to read the current numbers.
 
 ### Graphify Tooling Workflow
 
@@ -288,31 +254,8 @@ These hubs demonstrate high cohesion: styling utilities (`cn`), design system pr
 | `bun run graphify:viz` | Open interactive visual graph in browser (`graphify-out/graph.html`) |
 | `bun run graphify:diagnose` | Run edge collapse, dangling pointer, and multi-graph diagnostics |
 
-Agents and contributors leverage the `graphify` MCP server (`graphify_query`, `graphify_path`, `graphify_explain`, `graphify_neighbors`) for Graph-First Architecture Discovery before executing complex refactors or additions.
-
 ---
 
 ## Toolchain
 
 Bun is the only JavaScript package manager and script runner (`bun install`, `bun run <script>`, `bun x <binary>`); `bun.lock` is the only lockfile. Commands are listed in [`../../AGENTS.md`](../../AGENTS.md#commands).
-
----
-
-## Non-Negotiable Rules
-
-### Never
-
-- Put business logic into React.
-- Bypass EngineRouter or PersistenceRouter.
-- Couple UI to storage.
-- Detect the runtime inside shared components.
-- Calculate UI scale inside React components.
-- Mix layout composition with visual scaling.
-
-### Always
-
-- Keep responsibilities focused and prefer composition.
-- Isolate runtimes.
-- Keep LayoutVariant independent from TextAndIconSize.
-- Keep CSS responsible for presentation.
-- Leave touched code cleaner than you found it, within the refactoring scope defined in `AGENTS.md`.

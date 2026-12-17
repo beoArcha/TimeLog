@@ -1,5 +1,7 @@
 # User Interface System
 
+Verified against main 833023db on 2026-12-17.
+
 This document defines the User Interface (UI) system for oXyFlow.
 
 It is NOT about aesthetics.
@@ -25,18 +27,13 @@ It renders.
 
 ## Separation of Concerns
 
-UI must strictly respect system boundaries:
+UI respects system boundaries:
 
 - ENGINE → orchestration, logic, flow
 - PERSISTENCE → storage (dumb layer)
 - UI → rendering + user interaction
 
-UI MUST NOT:
-
-- introduce data flow
-- orchestrate logic
-- couple engine with persistence
-- create communication loops
+Data flow, logic orchestration, engine-persistence coupling and communication loops stay outside the UI.
 
 ---
 
@@ -53,8 +50,7 @@ Defines who controls the viewport and environment.
 - TAURI → controlled by Rust (fixed window constraints)
 - BROWSER → controlled by browser (responsive environment)
 
-UI must adapt to runtime.
-UI must NOT detect or override runtime behavior.
+UI adapts to the capabilities each runtime exposes. Shared UI does not detect or override runtime behavior.
 
 ---
 
@@ -129,11 +125,7 @@ Theme affects:
 - icons
 - contrast
 
-Theme MUST NOT:
-
-- change layout
-- change spacing
-- affect structure
+Theme does not change layout, spacing or structure.
 
 #### Theme Dependency Inversion Principle (DIP)
 
@@ -142,21 +134,19 @@ Themes are implemented via Dependency Inversion and CSS Custom Properties:
 1. **Passive Components**: React components never branch on theme identity (`resolvedTheme === 'light'`, `theme === 'high-contrast'`). They consume semantic tokens (`bg-card`, `border-border`, `text-card-foreground`, `text-foreground`).
 2. **Central Theme Registry**: `ThemeRegistry` (`src/styles/themeRegistry.ts`) manages active themes and registers built-in (`light`, `dark`, `high-contrast`) and custom themes.
 3. **DOM Injection**: When a theme is selected, `ThemeRegistry.applyTheme` sets the `data-theme` attribute and toggles the `dark` class on `document.documentElement`.
-4. **AST Enforcement**: Architectural rule `no-inline-theme-ternaries` prohibits any inline theme comparison outside `src/styles/` with zero exceptions allowed.
+4. **Scope**: Inline theme comparisons stay inside `src/styles/`.
 
 ---
 
 ## Layout System
 
-UI must implement a proportional layout system.
-
-Pixel-based layouts are forbidden.
+The layout system is proportional; pixel-based layouts are not part of it.
 
 ---
 
 ### Container
 
-The main container must be derived from layout proportion.
+The main container is derived from layout proportion.
 
 Example logic:
 
@@ -164,19 +154,17 @@ FULL → ~66% of viewport width
 MEDIUM → ~33% of viewport width  
 COMPACT → ~6–10% of viewport  
 
-The container must always be centered.
+The container is centered.
 
 ---
 
 ### Page Contract
 
-Every page MUST follow:
+Every page has the same shape:
 
 Page  
  ├── PageHeader  
  ├── Sections[]  
-
-No exceptions.
 
 ---
 
@@ -188,7 +176,7 @@ Only three layout types are allowed:
 2. Grid (2 columns)
 3. Full-width block
 
-No custom layout inventions.
+There are no other layout types.
 
 ---
 
@@ -256,20 +244,15 @@ The sidebar creation form, edit dialog, and Medium project-creation flow select 
 
 ### Architectural Protection: Zero Raw HTML Primitives
 
-Raw HTML form, layout, and table tags are strictly forbidden outside `src/components/ui/`:
-
-- **Forbidden elements**: `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<label>`, `<p>`, `<form>`, `<aside>`.
-- **Enforcement**:
-  1. **Vitest Architecture Rule** (`tests/architecture/rules/no-raw-html-primitives.rule.ts`): Parses TypeScript AST to ensure zero instances across all feature views and layouts. Zero allowlist exceptions.
-  2. **ESLint AST Rule** (`eslint.config.js`): Uses `no-restricted-syntax` to report forbidden raw JSX elements in real time in IDE and during linting.
+Raw HTML form, layout and table tags belong only in `src/components/ui/`; feature views and layouts compose the primitives. The boundary, its element list and its checks live in [`AGENTS.md`](../../AGENTS.md) and [`frontend_engineering_standards.md`](../../.agents/rules/frontend_engineering_standards.md) section 5.
 
 ---
 
 ### Accessibility and Internationalization
 
-The interface is fully keyboard-operable and localized in 10 languages (`en`, `pl`, `de`, `es`, `fr`, `pt-br`, `uk`, `ja`, `nl`, `it`). Translations are resolved by `translate(locale, domain, key, customTranslations)` / `useTranslation`; dictionaries are one JSON file per domain in `src/common/i18n/dictionaries/`, each containing all 10 locales, with keys typed in `src/common/i18n/keys.ts`.
+The interface is fully keyboard-operable and localized in every supported app locale (`SUPPORTED_LOCALES` in [`src/common/i18n/locales.ts`](../../src/common/i18n/locales.ts), typed in `src/bindings/Locale.ts`). Translations are resolved by `translate(locale, domain, key, customTranslations)` / `useTranslation`; dictionaries are one JSON file per domain in `src/common/i18n/dictionaries/`, with keys typed in `src/common/i18n/keys.ts`.
 
-The mandatory a11y and i18n rules are in [`frontend_engineering_standards.md`](../../.agents/rules/frontend_engineering_standards.md) (sections 7 and 8).
+Accessibility and i18n rules live in [`frontend_engineering_standards.md`](../../.agents/rules/frontend_engineering_standards.md) (sections 7 and 8).
 
 ---
 
@@ -290,24 +273,23 @@ Layout Builders compose autonomous sub-parts rather than nesting large inline te
 ### TAURI
 
 - Window size is controlled by Rust
-- UI must respect constraints
-- No overflow breaking
-- No viewport assumptions
+- UI lays out within the window constraints
+- Content does not overflow the window
+- UI makes no viewport assumptions
 
 ### BROWSER
 
 - Responsive environment
-- Fluid resizing allowed
-- Safe min/max constraints required
+- Fluid resizing is allowed within safe min/max constraints
 - Runtime capability gating: viewports `< 768px` expose only `MEDIUM` via `PlatformCapabilities` (hiding the layout switcher without clobbering saved desktop preferences); viewports `>= 768px` expose `MEDIUM` and `FULL`
 
 ---
 
 ## CSS & Theming Strategy
 
-UI must be driven by semantic design tokens, not hardcoded values.
+UI presentation is driven by semantic design tokens, not hardcoded values.
 
-Required approach:
+The token layer:
 
 - Semantic CSS variables (`bg-card`, `border-border`, `text-card-foreground`, `bg-background`, `text-foreground`, `text-muted-foreground`, etc.).
 - Semantic status color tokens (`success`, `warning`, `destructive`, `info`) ensuring WCAG AA contrast (>= 4.5:1) across all themes without component branching:
@@ -318,9 +300,9 @@ Required approach:
 - Tokens adapt automatically across `light`, `dark`, and `high-contrast` themes via CSS variables.
 - Proportional units and spacing variables.
 
-Forbidden:
+The design system avoids:
 
-- Raw palette color classes in components (e.g. `text-emerald-500`, `text-rose-500`, `text-amber-500`, `text-sky-500`).
+- Raw palette color classes (e.g. `text-emerald-500`, `text-rose-500`, `text-amber-500`, `text-sky-500`).
 - Inline hex values (e.g. `bg-[#FCFAF8]`, `border-[#DFD7CB]`, `text-[#2C2421]`).
 - Page-specific CSS overrides or ad-hoc style tags.
 - Pixel-based layout logic.
@@ -329,13 +311,13 @@ Forbidden:
 
 ## Visual Stability
 
-UI must never:
+The interface does not:
 
 - shift unexpectedly
 - resize during interaction
 - break due to content length
 
-All components must:
+Components:
 
 - handle overflow gracefully
 - support long text
@@ -360,7 +342,7 @@ Given the same:
 
 (runtime, layout, size, theme)
 
-UI must render identically.
+UI renders identically.
 
 No randomness.
 No implicit behavior.
@@ -369,7 +351,7 @@ No implicit behavior.
 
 ## Forbidden Patterns
 
-The following are considered architectural violations:
+Architectural violations are:
 
 - pixel-based layout design
 - treating layout as responsive breakpoints
