@@ -31,11 +31,7 @@ Use this single-agent phase-gate process when:
 
 ### 2.1. Discovery
 
-- **Graph-First Architecture Discovery**: When `graphify-out/` or the Graphify MCP server is present, agents MUST start exploration by querying the knowledge graph rather than performing blind file searches or reading entire modules. Use Graphify MCP tools (`graphify_query`, `graphify_path`, `graphify_explain`, `graphify_neighbors`):
-  - **Layer relationships & boundaries**: Query paths between UI components, Routers, Engine, and Persistence to ensure planned changes respect architectural constraints (`graphify_path`).
-  - **Refactoring impact analysis**: Discover all callers, dependents, and consumers of symbols or interfaces before modifying them (`graphify_neighbors`).
-  - **Central hubs & God Nodes**: Identify heavily connected nodes (e.g. `react`, `Persistence`, `handle_cli`, `setup_persistence_test`) to avoid introducing hidden coupling or cyclic dependencies (`graphify_query`).
-  - **Symbol & Community inspection**: Query semantic module cluster summaries and symbol roles (`graphify_explain`).
+- **Graph-First Architecture Discovery**: start exploration from the knowledge graph, not from blind file searches. The tools and when to use them are listed once, in [`AGENTS.md`](../../AGENTS.md#graph-first-architecture-discovery--pr-sizing).
 - Read the relevant modules in `src/` and `src-tauri/` and the applicable rules before writing code.
 - Create an analytical artifact (e.g. `backend_error_handling_analysis.md`) adhering to `documentation_standards.md` as the concrete **source of truth** mapping existing flows, root causes, exact file locations, and target behaviors.
 - Resolve ambiguities by asking the user, preferably as multiple-choice questions. Never guess unstated requirements.
@@ -67,7 +63,7 @@ Use this single-agent phase-gate process when:
    - **Clean Architecture:** Layer boundaries strictly preserved, SQL isolated in repositories, no Tauri GUI types in domain/persistence.
    - **Boy Scout Rule & File Length:** Proactively clean up technical debt and decompose touched files. If any modified or newly expanded file exceeds the warning [file length limit](../../docs/manifesto/LIMITS.md#file-length) or mixes multiple domain responsibilities, proactively decompose it into cohesive submodules (e.g. `handlers/`, `ops/`, `store/`) within the current phase before the review gate.
 3. **Phase gate**: after the reviewer subphase, STOP completely. Report the summary of changes, reviewer audit, test results and verification commands, and ask for a code review.
-   - **Commit Message Preparation**: At phase completion, stage changes (`git add .`), prepare a concise, high-level commit message adhering to Conventional Commits, and display it for review. The message should informatively summarize the operational scope and key changes in 3–6 focused bullet points without exhaustive file-by-file manifests (the git diff provides the granular detail). Never commit to git history prematurely without user confirmation.
+   - **Commit Message Preparation**: present the proposed commit message as described in section 2.7.
 4. **Review fixes**: fixes requested in review belong to the current phase. After applying them, re-run tests and report what changed.
 5. **Advance**: start the next phase ONLY after the user explicitly says so (e.g. "następna faza", "proceed", "approved"). **A completed review fix NEVER constitutes permission to advance automatically.**
 
@@ -103,20 +99,20 @@ Full verification suite:
 
 ### 2.7. Git Commits and Pull Request History
 
+This section is the single home of commit and merge discipline; other rule files link here.
+
+- **Commit messages**: Conventional Commits. The body summarizes the operational scope in 3–6 focused bullet points, without file-by-file manifests (the diff holds the detail).
 - **Separate development commits**: Keep each meaningful implementation unit, completed phase, and review-fix batch in its own focused commit. A single-agent task or PR may therefore contain multiple commits. Do not combine unrelated features, refactors, or architecture changes in one commit.
-- **Phase-gate approval**: At the phase gate, prepare and present the proposed Conventional Commit message and its scope. Create the commit only after the user confirms the phase/sign-off, consistent with the approval gate in section 2.3. Do not create commits merely because a subphase ended.
+- **Phase-gate approval**: At the phase gate, stage the changes and present the proposed commit message and its scope. Create the commit only after the user confirms the phase/sign-off, consistent with the approval gate in section 2.3. Do not create commits merely because a subphase ended.
 - **Review fixes**: After the user reviews the PR or phase and requests changes, implement the fixes and record them as additional focused commits. Re-run the relevant verification and report the actual results; do not rewrite or squash the earlier development history just to keep the PR commit count at one.
 - **PR history**: Keep meaningful commits visible in the open PR so implementation steps and review corrections remain traceable. The one-commit requirement applies to the resulting `main` history, not to the open PR's commit count.
 - **Final merge**: After explicit user approval, use **Squash and merge** (or an equivalent squash operation). The target branch must receive exactly one Conventional Commit representing the complete PR. Present the proposed squash commit message with the PR review summary.
 - **Small changes**: The same rule applies to a small single-agent fix opened as a PR: one or more focused development commits are acceptable; squash-merge the approved PR into one commit on `main`.
-
+- **Exception: section PR**: When the user asks to deliver several task cards of one phase section as a single PR, each card is exactly one commit (review fixes are folded into the card's commit), the commits are ordered by the dependency schema, the PR is reviewed as a whole, and it is merged with **Rebase and merge** so `main` keeps one commit per card. Use it only when the user asks for it.
 
 ## 3. Refactoring Scope
 
-- Clean up the code you touch: unclear names, dead code, magic strings and rule violations on the lines you change.
-- Proactive Modularization: If a file you are touching or expanding exceeds the warning [file length limit](../../docs/manifesto/LIMITS.md#file-length) or accumulates multiple responsibilities, decompose it into focused domain submodules as part of your current work. Do not leave oversized god-objects for the user to catch in review.
-- Unrelated structural refactors (moving unrelated modules, renaming public contracts across distant layers) remain a separate task or subphase requiring approval.
-- Never mix a feature, an unrelated refactor and an architecture change in one commit.
+The refactoring scope is defined once, in [`AGENTS.md`](../../AGENTS.md#refactoring-scope). At the reviewer subphase, files above the warning [file length limit](../../docs/manifesto/LIMITS.md#file-length) or with several responsibilities are decomposed within the current phase, not left for the user to catch in review.
 
 ## 4. Tool-Specific Notes
 

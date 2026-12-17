@@ -41,12 +41,12 @@ Consume the narrowest context that provides what you need.
 ## 4. Live Elapsed Time
 
 - Display elapsed time only through `useLiveTaskElapsed` / `useLiveProjectElapsed` (`src/common/hooks/useLiveTaskElapsed.ts`).
-- Never write `setInterval` tickers in components. *(enforced: `timer-live-calculation.suite.ts`)*
+- No custom elapsed-time tickers: [`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 5.
 
 ## 5. Design System
 
 - Primitives live in `src/components/ui/` (`Button`, `Input`, `Label`, `Select`, `Checkbox`, `Card`, `Table`, `Tabs`, `SearchInput`, ...). Composites live in `src/components/` (`StatCard`, `CollapsibleCard`, `ConfirmDialog`, `PromptDialog`, `SegmentedControl`, `EmptyState`, `DataTable`).
-- Raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<label>` are allowed only inside `src/components/ui/`. *(enforced: `no-raw-html-primitives.suite.ts` + ESLint `no-restricted-syntax`)*
+- Raw form, layout and table elements are allowed only inside `src/components/ui/`: [`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 3 lists the elements and its enforcement.
 - **Button with Icon Standardization**: Use the `Button` component with `icon` / `iconPlacement` props rather than manually assembling icons, spans, and classes inside buttons.
 - **No Raw HTML Clickable Containers**: Never use a raw `<div onClick>` or another non-semantic clickable container for selectable cards (e.g. radio cards, language selectors). Prefer native radio inputs or an existing accessible radio-group primitive.
   - A custom radio-card composite must expose correct `radiogroup` and `radio` semantics, including `aria-checked`, accessible labels and the selected state.
@@ -62,15 +62,23 @@ Consume the narrowest context that provides what you need.
 
 - Presentation belongs to CSS. Components never calculate spacing, margins, paddings, typography or icon sizes; `TextAndIconSize` changes only CSS design tokens.
 - Use semantic tokens (`bg-card`, `bg-background`, `border-border`, `text-foreground`, `text-card-foreground`, `text-muted-foreground`) or CSS variables (`var(--spacing-card)`). No hardcoded hex values or arbitrary color classes (`bg-[#FCFAF8]`).
-- Never branch on the theme in components (`resolvedTheme === 'light' ? …`) and never prop-drill `theme` or style maps. *(enforced: `no-inline-theme-ternaries.suite.ts`, empty allowlist)*
+- No theme branching in components ([`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 4), and never prop-drill `theme` or style maps.
 - When JS needs theme values (charts, canvas), use `useThemeTokens()` from `src/styles/useThemeTokens.ts`.
 - Themes are registered and applied through `ThemeRegistry` (`src/styles/themeRegistry.ts`), which sets `data-theme` on `document.documentElement`. Adding a theme never requires changing components.
+
+### 6.1. Layout and Visual Stability
+
+- Layout is proportional: the main container is derived from the `LayoutVariant` proportion and centered. Never write pixel-based layout logic or viewport assumptions in components.
+- Every page is `Page → PageHeader → Sections[]`, and a section is one of three types: stack, two-column grid or full-width block. Do not invent other layout types.
+- A theme changes colors, icons and contrast only, never layout, spacing or structure.
+- No page-specific CSS overrides or ad-hoc `<style>` tags.
+- Components handle overflow and long text without shifting or resizing during interaction, in every runtime, layout, size and theme combination; the same combination always renders the same UI.
 
 ## 7. Internationalization
 
 - All user-facing text, titles, placeholders and accessible names use `translate(...)` or `useTranslation`.
 - Never write `translate(...) || 'Fallback'`; `translator.ts` already falls back to `en`.
-- Domains are defined by `I18N_DOMAINS` in `src/common/i18n/keys.ts`. Dictionaries are one JSON file per domain in `src/common/i18n/dictionaries/` (e.g. `timer.json`), each containing all 10 currently supported locales (`en`, `pl`, `de`, `es`, `fr`, `pt-br`, `uk`, `ja`, `nl`, `it`). A new key must be added to every supported locale in the relevant dictionary (`src/common/i18n/dictionaries/<domain>.json`) and registered in its corresponding domain key file `src/common/i18n/keys/<domain>.ts`.
+- Where keys, domains and locales live is stated in [`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 7; the supported locale set is `SUPPORTED_LOCALES` in `src/common/i18n/locales.ts`.
 - Do not introduce additional locales or change the supported locale set through an isolated feature change. A locale-set change requires an explicit product decision and synchronized updates to dictionaries, validation, tests and project documentation.
 - **Truthful System Resolution**: "System default" UI indicators must always display the genuine system/browser detected locale (`resolveSystemLocale()`), never mirroring the user's explicit preference when locked to another language.
 - **Domain Validation & Form Feedback**: Custom translation or key overrides must validate against known domains (`I18N_DOMAINS` / `DomainKeys`) using a typed `<Select>` rather than open text fields, and provide visual form validation feedback instead of silent returns (`return;`).
@@ -85,7 +93,7 @@ Consume the narrowest context that provides what you need.
 
 ## 9. TypeScript
 
-- Strict typing; no `any`; never silence the compiler (`@ts-ignore`, `@ts-expect-error`).
+- Strict typing as in [`AGENTS.md`](../../AGENTS.md#non-negotiable-rules) rule 9.
 - Reuse existing models, especially generated types in `src/bindings/` (never edit them by hand).
 - Do not throw raw `Error` in domain logic or contexts; use typed exceptions from `src/common/exceptions/` (`ContextException`, `EngineException`, `PersistenceException`, `TauriInteropException`).
 - Components that can render outside their provider (e.g. in isolated tests) use a safe hook variant that returns `null` instead of throwing (`useCliSessionSafe()`).

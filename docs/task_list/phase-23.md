@@ -552,13 +552,15 @@ CI on Linux on demand only.
 - **Scope:** PR 4 of the rules plan, with the process review:
   - one home per rule: the non-negotiable rules, commit discipline, the docs-only bypass and the self-assessment
     ban are each stated once and linked elsewhere (R1, R2, R5);
-  - `AGENTS.md` becomes preamble and linker, `CLAUDE.md` a linker that imports every rule file (R6, U-18);
+  - `AGENTS.md` becomes preamble and linker, `CLAUDE.md` a linker that imports the core and area rule files (R6, U-18; owner decision 2026-12-17:
+    the development workflow counts as an area because every change goes through it);
   - two layers: a short core loaded always (architecture, non-negotiables, definition of done) and on-demand files
     (multi-agent workflow, documentation writing, tool notes) linked from the core (R7);
   - one set of Graphify tool names matching the installed server (R2);
   - rule changes travel in their own `docs(rules):` PRs with a one-line reason.
 - **Acceptance:** no rule text appears in two files; `CLAUDE.md` contains only imports; the core layer fits the
   limit set for it in `LIMITS.md`.
+- **Done:** #171
 
 ### P23-13 — Manifesto for people
 
