@@ -114,7 +114,7 @@ syntax-aware inspection where practical; `syn` as a dev-dependency covers all fo
 | Boundary rules on resolved paths, full `features/` scope, rule text aligned | ARCH-04 | 34, Group D | M |
 | Cheap enforcement: `no-explicit-any` as error, clippy `too_many_arguments` and `unwrap_used`, no `#[cfg(test)]` in `src/` | ARCH-05 (part) | 34, Group D | S |
 | Colour tokens: palette classes and the default project colour | ARCH-05 (part) | 28 or 34 (82 call sites, split) | L |
-| LOC rule in both suites (400/600 source, 600/900 tests) | ARCH-05 (part) | 34, Group D | M |
+| P23-02 LOC limits with per-file downgrades (400/600 source, 600/900 tests; one TS rule scans `.rs` too) | ARCH-05 (part) | 23, Group A (moved forward by the owner, 2026-12-17) | M |
 | `syn`-based Rust detectors | ARCH-06 | 34, Group D | M |
 | Missing rule unit tests | ARCH-07 | 34, Group D | M |
 | Layer and cycle coverage | ARCH-08 | 34, Group D | S |

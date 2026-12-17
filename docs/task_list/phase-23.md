@@ -60,6 +60,43 @@ end of this file.
   `cargo build` running next to it; the time of the run is recorded in the PR.
 - **Closes:** [ARCH-01](../reviews/architecture-tests-2026-12/README.md#arch-01-p1-the-typescript-suite-is-flaky-every-spec-rebuilds-the-whole-graph)
 
+### P23-02 — LOC limits enforced by an architecture test, with per-file downgrades
+
+- **Group:** A — Test baseline
+- **Owner:** Medium
+- **Size:** M
+- **Depends on:** —
+- **Files:** `tests/architecture/rules/loc-limits.rule.ts` (new), `tests/architecture/unit/loc-limits.test.ts` (new),
+  `tests/architecture/specs/loc-limits.arch.test.ts` (new), `tests/architecture/loc-policy.json` (new),
+  `.agents/rules/code_quality_standards.md` §1
+- **Shared files:** `tests/architecture/specs/` (P23-01 reshapes how specs load the codebase)
+- **Scope:** `code_quality_standards.md` documents LOC limits as enforced, but no rule exists. Owner decision of
+  2026-12-17 sets the limits; the test makes them real without failing the files that are over today.
+  - **Limits.** Source files: warning above 400, error above 600. Test files (`tests/**`, `src-tauri/tests/**`,
+    `*.test.ts(x)`, `*.spec.ts`): warning above 600, error above 900. One counting rule for every file type,
+    documented next to the test: physical lines.
+  - **Scope of the scan.** `.ts`, `.tsx`, `.js`, `.rs` under `src/`, `src-tauri/src/`, `scripts/`, `tests/`,
+    `src-tauri/tests/`. Exempt: data and asset files (`json`, `toml`, `yaml`, `svg`, `md`, lockfiles), generated
+    code (`src/bindings/`), `node_modules/`, build output and tool directories (`testing_standards.md` §10). The TS
+    suite scans the Rust files too, so the numbers live in one place.
+  - **Policy file.** `tests/architecture/loc-policy.json` holds the thresholds, the exempt patterns and a
+    `downgrades` list. Each downgrade names one file (no globs, no directories), the LOC measured when it was
+    added, a reason and the card that will decompose it.
+  - **Downgrade = error becomes a warning for that file only.** The file still shows in the warning output. It may
+    not grow: a downgraded file above its recorded LOC fails again (a ratchet). A downgrade for a file that is back
+    under the error limit, or no longer exists, fails as stale, so the list shrinks as files are split.
+  - **Today's files.** Every file over its error limit at merge time gets a downgrade with a reason. At the time of
+    writing: 4 source files (`DataTableViewer.tsx`, `ProjectFormFields.tsx`, `timeFormat.ts`,
+    `ReportLogEditModal.tsx`) and 3 test files (`jsx-walker.test.ts`, `ReportLogEditModal.test.tsx`,
+    `StackedBarActivityChart.test.tsx`); re-measure at implementation. Their decomposition is not part of this card.
+  - **Rule text.** Rewrite `code_quality_standards.md` §1 to the new limits, the exemptions and the downgrade
+    mechanism; other rule files link to it instead of repeating numbers (U-08 of the rules plan).
+- **Acceptance:** the suite passes on `main` with the downgrades in place; rule unit tests cover a file under the
+  warning limit, a warning, an error, a downgraded file within its recorded LOC, a downgraded file that grew, a
+  stale downgrade and an exempt extension; the failure message names the path, the measured LOC and the limit; the
+  warning list is printed on every run.
+- **Closes:** the LOC row of [ARCH-05](../reviews/architecture-tests-2026-12/README.md#arch-05-p2-documented-as-enforced-not-enforced)
+
 ## Group B — Report data correctness
 
 ### FLOW-05 — Report multi-project scope and sidebar multi-select
@@ -376,6 +413,7 @@ flowchart LR
     FLOW29["FLOW-29 ✓"]
     CLIX50["CLIX-50 ✓"]
     P2301["P23-01"]
+    P2302["P23-02"]
   end
   subgraph B["B · Report data"]
     FLOW05["FLOW-05 ✓"] --> FLOW31["FLOW-31 ✓"]
@@ -411,6 +449,7 @@ flowchart LR
   CLIX10 -.->|billing.rs| CLIX11
   FLOW02 -.->|useGlobalShortcuts.ts| FLOW04
   CLIX05 -.->|prompter.rs| CLIX07
+  P2301 -.->|architecture specs| P2302
 
   A & B --> GATE
   CLIX04 & CLIX05 & CLIX09 & CLIX11 & CLIX06 & CLIX07 & FLOW04 & FLOW03 --> GATE["P23-90 · manual verification"]
@@ -418,7 +457,7 @@ flowchart LR
 
 | Lane | In this order | Why this order |
 |---|---|---|
-| 0 · Test baseline | P23-01 first | a flaky architecture suite makes every later PR's checks unreliable |
+| 0 · Test baseline | P23-01 → P23-02, before the other lanes | a flaky architecture suite makes every later PR's checks unreliable; the LOC rule lands on the reshaped specs and holds every later card to the new limits |
 | 1 · Engine and parity (one engine PR per fixture at a time) | CLIX-01 → CLIX-08 → CLIX-09 | all three change `engine/timer.rs`, the browser timer or time-log engine and `cli-parity-cases.json`; CLIX-01 first because it unblocks Group C |
 | 2 · Billing | CLIX-10 → CLIX-11 | both change `engine/billing.rs`; the rounding tests of CLIX-10 guard the policy change of CLIX-11 |
 | 3 · CLI handlers | CLIX-03 → CLIX-05 → CLIX-06 → CLIX-07; CLIX-02 as soon as CLIX-01 is merged, then CLIX-04 | small, independent handler cards fill the time lane 1 needs; CLIX-02 and CLIX-04 wait for the rewritten `log add` |
