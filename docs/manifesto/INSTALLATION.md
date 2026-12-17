@@ -59,6 +59,7 @@ The web edition runs client-side in Chromium, Firefox, Safari, and Edge. It oper
 ### 2.2 Installing as a PWA
 
 To install oXyFlow as a standalone application on desktop or mobile platforms:
+
 - **Chromium / Google Chrome / Microsoft Edge**: Click the **Install** icon on the right side of the URL address bar, or select **Install oXyFlow** from the browser menu.
 - **Safari (macOS / iOS)**: Open the **Share** menu and select **Add to Dock** (macOS Sonoma+) or **Add to Home Screen** (iOS / iPadOS).
 - **Android (Chrome / Firefox)**: Tap the browser overflow menu and select **Install app** or **Add to Home screen**.
@@ -80,6 +81,7 @@ oXyFlow uses separate persistence engines tailored to the runtime environment:
 ### 2.4 Browser Cache Persistence & Backup Strategy
 
 Because web browsers isolate storage per domain:
+
 - **Cache Eviction Risk**: Executing browser actions such as "Clear browsing data", clearing site cookies/storage, or using Private/Incognito windows will delete all stored timer entries.
 - **Backup Routine**: Create regular JSON snapshots in **Settings → Backup → Export Backup JSON**. This produces a portable `TimeLog_Backup_YYYY-MM-DD.json` file. Use **Restore / Import Backup JSON** to recover your projects and timesheets or migrate data to desktop installations.
 

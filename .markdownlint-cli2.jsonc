@@ -1,0 +1,4 @@
+{
+  // Skip files git ignores (local agent notes, build output), so local runs match CI and Codacy.
+  "gitignore": true
+}

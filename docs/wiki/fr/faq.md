@@ -75,4 +75,3 @@ TimeLog s'appuie sur des moteurs de persistance adaptés à chaque contexte d'ex
 - **Navigateur (PWA)** : Les données résident dans le `localStorage` du navigateur (`LocalStorage Engine`), isolé par domaine. Le bac à sable du navigateur interdisant tout accès direct au système de fichiers, aucun fichier `.sqlite` physique n'est généré ni exportable.
 - **Avertissement sur le Cache du Navigateur** : Le nettoyage des données de navigation (suppression des cookies, vidage du stockage de site) ou l'usage du mode de navigation privée supprime définitivement tous les relevés de temps enregistrés.
 - **Recommandation Pratique** : Lorsque vous utilisez TimeLog dans un navigateur, effectuez des sauvegardes JSON régulières via **Paramètres → Sauvegardes → Exporter la sauvegarde JSON** afin de conserver vos relevés sur votre disque local.
-

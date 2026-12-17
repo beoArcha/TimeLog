@@ -112,7 +112,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | FLOW-02 | G | No accidental timer toggle; focus returns to the trigger | Small | — | TODO |
 | FLOW-04 | G | Alt+digit follows the visible tabs | Small | — | TODO |
 | FLOW-03 | G | Keyboard-operable sidebar | Medium | — | TODO |
-| P23-04 | H | Codacy configured for this repository | Small | — | TODO |
+| P23-04 | H | Codacy configured for this repository | Small | — | DONE |
 | P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | TODO |
 | P23-06 | H | Bindings drift check and one local `verify` command | Small | — | TODO |
 | P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | TODO |

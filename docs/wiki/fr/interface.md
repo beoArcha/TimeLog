@@ -37,6 +37,7 @@ En complément des dispositions, TimeLog propose trois paliers de mise à l'éch
 La barre latérale propose un formulaire adaptatif de création de projets structuré en deux niveaux : une ligne principale compacte et un volet déroulant d'options avancées :
 
 ### Ligne Principale (Niveau 1)
+
 - **Nom du Projet** : Champ de saisie directe (la touche Entrée crée immédiatement le projet).
 - **Palette Prédéfinie** : Six nuances prédéfinies (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Sélecteur de Couleur Personnalisée (Paintbrush)** : L'icône de pinceau (Paintbrush) située à l'extrémité de la palette ouvre un nuancier acceptant tout code couleur HEX (par exemple `#8B5CF6`).
@@ -44,6 +45,7 @@ La barre latérale propose un formulaire adaptatif de création de projets struc
 - **Bouton Ajouter un Projet** : Bouton principal de confirmation et d'enregistrement.
 
 ### Tiroir Déroulant Avancé (Niveau 2)
+
 - **Sélecteur d'Emoji** : Menu contextuel pour associer une icône emoji au projet.
 - **Nuage de Suggestions de Tags** : Champ de saisie de tags séparés par des virgules accompagné d'un nuage de suggestions scannant les projets existants. Cliquer sur un tag l'ajoute directement au champ sans saisie manuelle.
 - **Description du Projet** : Zone de texte libre pour documenter le périmètre du projet.

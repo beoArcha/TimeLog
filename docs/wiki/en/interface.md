@@ -39,6 +39,7 @@ Scaling adjusts font sizes, line heights, paddings, and icon dimensions uniforml
 The sidebar provides an adaptive two-tier project creation form with a compact primary row for rapid entry and an expandable options drawer:
 
 ### Primary Row (Tier 1)
+
 - **Project Name**: Direct text input (pressing Enter creates the project immediately).
 - **Curated Palette**: Six default color swatches (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Custom Color Picker (Paintbrush)**: The Paintbrush button at the end of the palette swatches opens an interactive color picker accepting any valid HEX color code (e.g. `#8B5CF6`).
@@ -46,6 +47,7 @@ The sidebar provides an adaptive two-tier project creation form with a compact p
 - **Add Project Button**: Primary confirmation button to create and persist the project.
 
 ### Advanced Drawer (Tier 2)
+
 - **Emoji Icon Picker**: Popover selector to assign an emoji icon to the project.
 - **Tag Suggestion Cloud**: Input field for comma-separated tags, accompanied by a dynamic suggestion cloud scanning existing project tags. Clicking any tag chip appends it directly without manual typing.
 - **Project Description**: Optional notes and scope context for the project.
@@ -130,4 +132,3 @@ TimeLog provides 10 supported interface languages (`en`, `pl`, `de`, `es`, `pt-b
 - **Quick Selector**: Rapid single-click language switching from the header or settings grid.
 - **Language Selection Modal**: Full accessible dialog (`LanguageSelectionModal`) with keyboard navigation (`RadioGroup`), native language labels, and active operating system resolution badges.
 - **Custom Translation Overrides**: Override individual system translation keys per domain (`common`, `settings`, `task`, etc.) directly from Settings without modifying dictionary files.
-

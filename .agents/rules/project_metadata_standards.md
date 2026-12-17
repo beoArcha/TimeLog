@@ -72,29 +72,42 @@ Tauri, Rust Cargo, and npm/bun require individual configuration files. The synch
 ## 4. How to Update Metadata & Versions
 
 ### 4.1. Automatic Version Bumping (CI / Workflows)
+
 For routine release or development version increments:
+
 - Bump main branch (even minor):
+
   ```bash
   bun scripts/bump_versions.js --main
   ```
+
 - Bump release branch (odd minor):
+
   ```bash
   bun scripts/bump_versions.js --release
   ```
+
 This script updates `metadata.json` and automatically triggers `scripts/sync_metadata.js`.
 
 ### 4.2. Manual Metadata Updates (Author, Descriptions, URLs)
+
 When changing metadata fields manually:
+
 1. Edit `metadata.json`.
 2. Run synchronization:
+
    ```bash
    bun run metadata:sync
    ```
+
 3. Verify that all targets are synchronized:
+
    ```bash
    bun run metadata:check
    ```
+
 4. Run project verification:
+
    ```bash
    bun run check
    ```
@@ -104,6 +117,7 @@ When changing metadata fields manually:
 ## 5. Pre-Commit Checklist
 
 Before committing changes related to versions or branding:
+
 - [ ] `metadata.json` contains the intended version and metadata values.
 - [ ] `bun run metadata:check` exits with status `0` (`[OK] All project files are in sync with metadata.json.`).
 - [ ] `bun run docs:validate` passes.

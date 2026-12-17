@@ -75,4 +75,3 @@ TimeLog nutzt an die jeweilige Laufzeitumgebung angepasste Persistenz-Engines:
 - **Browser (PWA)**: Die Daten liegen im herkunftsisolierten `localStorage` des Browsers (`LocalStorage Engine`). Da Webbrowser in einer Sicherheits-Sandbox ohne Dateisystemzugriff arbeiten, wird kein physisches `.sqlite`-File erstellt oder exportiert.
 - **Warnung vor Browser-Bereinigungen**: Bereinigungsaktionen des Browsers („Browserdaten löschen“, Löschen von Cookies/Websitespeichern) oder private Browserfenster löschen alle gespeicherten Zeiteinträge unwiderruflich.
 - **Empfohlene Vorgehensweise**: Erstellen Sie bei Nutzung der Web-App regelmäßige Sicherungen über **Einstellungen → Backup → Backup als JSON exportieren**, um Daten auf der Festplatte zu sichern.
-

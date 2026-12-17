@@ -76,4 +76,3 @@ TimeLog uses separate persistence engines tailored to each runtime environment:
 - **Browser (PWA)**: Data resides in origin-isolated `localStorage` (`LocalStorage Engine`). Because browsers run in a secure sandbox without direct filesystem access, no physical `.sqlite` file is created or exportable in web mode.
 - **Browser Cache Warning**: Executing browser cleanup routines ("Clear browsing data", "Clear site storage and cookies") or using Private/Incognito windows will permanently erase your stored timesheets.
 - **Recommended Practice**: When using TimeLog in web browsers, generate regular JSON backups via **Settings → Backup → Export Backup JSON** to keep a persistent record on your local disk.
-

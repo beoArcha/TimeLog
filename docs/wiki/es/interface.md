@@ -37,6 +37,7 @@ Además de las variantes de diseño, TimeLog admite tres niveles de escala indep
 La barra lateral incluye un formulario adaptable de creación de proyectos estructurado en dos niveles: una fila principal compacta y un panel desplegable de opciones avanzadas:
 
 ### Fila Principal (Nivel 1)
+
 - **Nombre del Proyecto**: Campo de texto directo (al pulsar Intro se crea el proyecto de inmediato).
 - **Paleta Predefinida**: Seis muestras de color (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Selector de Color Personalizado (Paintbrush)**: El botón con el icono de pincel (Paintbrush) al final de la paleta abre un selector interactivo que admite cualquier código de color HEX (por ejemplo, `#8B5CF6`).
@@ -44,6 +45,7 @@ La barra lateral incluye un formulario adaptable de creación de proyectos estru
 - **Botón Añadir Proyecto**: Botón principal para confirmar y guardar el proyecto.
 
 ### Panel Desplegable Avanzado (Nivel 2)
+
 - **Selector de Emoji**: Selector emergente para asignar un icono emoji al proyecto.
 - **Nube de Sugerencias de Etiquetas**: Campo para etiquetas separadas por comas con una nube dinámica que examina los proyectos existentes. Al hacer clic en una etiqueta sugerida, se añade directamente al campo sin necesidad de escribirla.
 - **Descripción del Proyecto**: Campo de texto para notas y alcance del proyecto.

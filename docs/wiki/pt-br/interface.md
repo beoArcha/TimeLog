@@ -37,6 +37,7 @@ Além das variantes de layout, o TimeLog disponibiliza três opções de escala 
 A barra lateral disponibiliza um formulário adaptativo de criação de projetos estruturado em dois níveis: uma linha principal compacta e uma gaveta expansível de opções avançadas:
 
 ### Linha Principal (Nível 1)
+
 - **Nome do Projeto**: Campo de texto direto (pressionar Enter cria o projeto imediatamente).
 - **Paleta Predefinida**: Seis amostras de cores selecionadas (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Seletor de Cor Personalizada (Paintbrush)**: O botão com ícone de pincel (Paintbrush) ao final da paleta abre um seletor interativo compatível com qualquer código de cor HEX (por exemplo, `#8B5CF6`).
@@ -44,6 +45,7 @@ A barra lateral disponibiliza um formulário adaptativo de criação de projetos
 - **Botão Adicionar Projeto**: Botão principal para confirmar e salvar o projeto.
 
 ### Gaveta Expansível Avançada (Nível 2)
+
 - **Seletor de Ícone Emoji**: Popover para atribuir um ícone emoji ao projeto.
 - **Nuvem de Sugestões de Tags**: Campo para tags separadas por vírgula acompanhado por uma nuvem dinâmica que identifica tags dos projetos existentes. Clicar em uma tag a insere diretamente no campo sem necessidade de digitação.
 - **Descrição do Projeto**: Área de texto para anotações e escopo do projeto.

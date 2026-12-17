@@ -172,6 +172,7 @@ By default, oXyFlow uses **System default**, matching your operating system loca
 #### Language Selection Modal
 
 In **Settings $\to$ Language**, click the **Configure Language** button (`SlidersHorizontal` icon) to open the accessible **Language Selection Modal**. The modal provides:
+
 - Single-owner keyboard navigation via Base UI `RadioGroup`.
 - Quick visual indicators for native and English names.
 - Operating system resolution badges.
@@ -180,6 +181,7 @@ In **Settings $\to$ Language**, click the **Configure Language** button (`Slider
 #### Custom Translation Overrides (`custom`)
 
 Under **Custom Translation Overrides** in Settings, you can customize or override any system string without modifying JSON dictionary files:
+
 1. Select the translation domain (e.g. `common`, `settings`, `task`, `project`, `timer`).
 2. Enter the target translation key (e.g. `Save`, `Title`).
 3. Enter your custom translation text and click **"+"** to save.
@@ -307,6 +309,7 @@ Because it is a standard filesystem SQLite database, you have full ownership of 
 #### Web Runtime (Browser PWA)
 
 The Progressive Web App operates within the browser security model:
+
 - Data is stored in origin-isolated **LocalStorage** (`LocalStorage Engine`).
 - The browser environment has no direct access to your local filesystem; therefore, **no physical `.sqlite` file is created or exportable from browser mode**.
 - **Browser Cache Warning**: Executing browser cleanup routines ("Clear site data", "Clear browsing data", or clearing cookies/cache) or using Private/Incognito windows will permanently delete your stored timer records.

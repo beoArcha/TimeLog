@@ -13,6 +13,7 @@ Passing tests and a clean compiler are a prerequisite, not proof of compliance. 
 ## 1. When This Process Applies
 
 Use this single-agent phase-gate process when:
+
 - The user requests direct execution without delegation (*"implement phase 1"*, *"fix issue X"*, *"refactor module Y"*).
 - A single assistant executes all phases and subphases within the primary workspace.
 - Small fixes and single-concern changes follow the default flow in `AGENTS.md`.
@@ -81,12 +82,14 @@ Before requesting a review, confirm:
 ### 2.5. Unified Verification Gate (Automated & Manual Concurrency)
 
 Automated and manual verifications form a single collaborative quality gate:
+
 - **Concurrent Execution**: Launch background automated test suites (`bun run test`, `cargo test`, linters), and during the execution waiting time, immediately proceed with agent-executed manual runtime checks (CLI exit codes, real database state, error envelopes).
 - **Pragmatic Defect Remediation**: If manual or automated checks reveal a defect, fix it cleanly in place and continue verification. Re-running the full suite is required only if the fix touches cross-cutting boundaries or contracts; otherwise, run targeted regression checks.
 
 For a roadmap phase, the manual part of this gate is the `P<N>-90` card: the agent runs the phase's user flows for real (MCP browser tools, the compiled `oxy` binary, real SQLite files), records evidence in `docs/reviews/phase-<N>-gate-<yyyy-mm>/`, and lists what the user still has to check by eye. The phase is not done until that card is done.
 
 Full verification suite:
+
 - `bun run test:smoke`, `bun run test`, `bun run typecheck`, `bun run lint`
 - `bun run test:rust`, `bun run lint:rust`, `bun run fmt:rust:check`, `bun run test:arch:rust`
 - `bun run test:e2e` when UI flows changed

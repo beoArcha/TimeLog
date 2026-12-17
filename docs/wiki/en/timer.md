@@ -29,6 +29,7 @@ This guide covers daily timer operations, switching tasks, adjusting historical 
 ### Viewing and Filtering Records
 
 The **Time Logs** view provides a chronological history of all tracked sessions. You can filter logs by:
+
 - Date ranges (Today, This Week, This Month, Custom range).
 - Project name or assigned color tag.
 - Specific tasks and subtasks.
@@ -36,6 +37,7 @@ The **Time Logs** view provides a chronological history of all tracked sessions.
 ### Editing Entries
 
 To modify an existing record:
+
 1. Open the **Time Logs** table.
 2. Click on the row you wish to edit.
 3. Adjust the start time, end time, or associated task notes, then click **Save**.
@@ -53,5 +55,6 @@ If a timer is left running overnight, open the log entry in **Time Logs** and tr
 ## Reports and Exporting
 
 The **Reports** view aggregates tracked hours across projects and tasks:
+
 - **Daily and Weekly Totals**: Summarizes billable and non-billable hours.
 - **Export Formats**: Export structured reports to **HTML**, **CSV**, or **JSON** for invoicing or integration with external reporting tools.

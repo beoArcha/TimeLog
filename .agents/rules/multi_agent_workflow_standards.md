@@ -134,7 +134,7 @@ A worker must not be marked Completed based only on a progress message. Main req
 Main maintains one authoritative task registry and active task backlog for the duration of the run. For a roadmap phase the registry is `docs/task_list/` (`documentation_standards.md` section 4.4): cards hold goal, dependencies and file ownership, the Index holds status, and the phase schema holds lanes and ordering. Run-only details (worker, workspace, review outcome) may stay in Main's working context. For work outside a roadmap phase, a concise table in the main working context or a project artifact is enough. At minimum, record:
 
 | Field | Required information |
-|---|---|
+| --- | --- |
 | Task ID | Stable identifier within the run |
 | Worker | Assigned worker/session |
 | Goal | Bounded deliverable and acceptance criteria |
@@ -154,7 +154,7 @@ To maximize automation and eliminate orchestrator bottlenecks, execution follows
 4. **Continuous Orchestrator Review**: Main concurrently reviews delivered work (diff inspection, quality gates, AST rules) in the background while workers continue executing queued tasks.
 5. **Targeted Review Fixes**: If Main's review uncovers defects or rule violations, Main injects a high-priority, bounded correction task into the author's queue or assigns it upon the next pull.
 
-#### 2.5.2. Coordination Rules:
+#### 2.5.2. Coordination Rules
 
 - Each file has one active writer by default. Main assigns non-overlapping file ownership before parallel execution.
 - Shared contracts, central exports, lockfiles, generated files, and configuration files are treated as conflict-sensitive resources.
@@ -207,9 +207,11 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
      - `PR C` (`branch-C`) branches from `branch-B` and targets `branch-B`.
 2. **Documented Chain Header**:
    - Every chained PR must state its exact chain topology in the PR description header:
+
      ```markdown
      > **PR Chain**: [PR #55 (Base: main)] ➔ **PR #56 (Current, Base: feat/pr-55)** ➔ [PR #57 (Base: feat/pr-56)]
      ```
+
 3. **Smooth Downstream Retargeting upon Merge**:
    - As soon as `PR A` is merged into `main`:
      - Main rebases `branch-B` onto `origin/main`.
@@ -226,6 +228,7 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
    - **Business Context & Problem (WHY)**: Direct reference to the issue or plan phase.
    - **Exact Scope of Changes (WHAT)**: Clear breakdown of modified layers and components.
    - **Quality Gates Evidence (VERIFICATION)**: Factual table of executed commands, exit codes, and passed counts:
+
      | Quality Gate | Command | Status | Exact Result |
      | :--- | :--- | :---: | :--- |
      | TypeScript Typecheck | `bun run typecheck` | PASS | 0 errors |
@@ -233,6 +236,7 @@ When decomposing large features into bite-sized PRs, tasks often have sequential
      | Rust Formatting & Clippy | `cargo clippy -- -D warnings` | PASS | 0 warnings |
      | Rust Tests | `cargo test` | PASS | 349 passed; 0 failed |
      | Frontend Vitest | `bun run test` | PASS | 474 passed; 0 failed |
+
    - **Architectural Guardrails & LOC Audit**: Exact line count per touched file (within [File length](../../docs/manifesto/LIMITS.md#file-length)) and AST rule compliance.
    - **Known Limitations & Trade-offs**: Plainly disclosed unverified edge cases or deferred items.
 
@@ -343,24 +347,29 @@ A task is not **Integrated** until the integration target contains the reviewed 
 Graphify (`graphify-out/graph.json` and Graphify MCP tools) is an authoritative, persistent knowledge graph of oXyFlow. Orchestrators and workers MUST actively leverage Graphify across all phases of the multi-agent workflow:
 
 ### 8.1. Discovery & Decomposition via Graph Communities
+
 - Before designing tasks or drafting an implementation plan, Main queries the graph (`god_nodes`, `graph_stats`, `get_community`) to discover central hubs and natural cohesion boundaries.
 - **Natural Boundary Sizing**: Main decomposes large features along Graphify community boundaries rather than arbitrary horizontal splits. This prevents breaking tightly-coupled modules across uncoordinated PRs.
 
 ### 8.2. Impact & Blast-Radius Verification
+
 - Before assigning a task, Main runs `get_pr_impact` / `shortest_path` on the proposed file set to identify all downstream callers, tests, and consumers that could be affected.
 - The resulting blast-radius is included directly in the worker's **Task Brief** under `Permitted File Scope` and `Dependencies`.
 
 ### 8.3. PR Review & Triage
+
 - During the cross-review gate, Main verifies via Graphify (`triage_prs`, `get_neighbors`) that the proposed changes:
   1. Do not introduce new circular dependencies between subsystems.
   2. Do not introduce forbidden bypasses (e.g. UI directly querying Persistence instead of EngineRouter).
   3. Do not unnecessarily overload god nodes (`CliError`, `Persistence`, `EngineRouter`).
 
 ### 8.4. Deterministic Local AST Extraction
+
 - When running locally or in environments without third-party LLM API keys, Graphify operates in deterministic code-only mode:
+
   ```bash
   bun run graphify:build   # runs `graphify . --code-only --directed`
   bun run graphify:update  # runs `graphify . --code-only --update --directed`
   ```
-- This guarantees fast, offline AST extraction across 1,200+ source files without external dependencies.
 
+- This guarantees fast, offline AST extraction across 1,200+ source files without external dependencies.

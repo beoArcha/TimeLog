@@ -37,6 +37,7 @@ Ergänzend zu den Layout-Varianten unterstützt TimeLog drei unabhängige Skalie
 Die Seitenleiste enthält ein adaptives, zweistufiges Formular zur Projekterstellung mit einer kompakten Hauptzeile für die Schnelleingabe und einer ausklappbaren Optionsschublade:
 
 ### Hauptzeile (Stufe 1)
+
 - **Projektname**: Textfeld zur direkten Eingabe (Drücken der Eingabetaste erstellt das Projekt sofort).
 - **Farbpalette**: Sechs vordefinierte Farbmuster (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Benutzerdefinierte Farbwahl (Paintbrush)**: Die Pinselschaltfläche (Paintbrush) am Ende der Palette öffnet eine Farbauswahl für beliebige HEX-Farbcodes (z. B. `#8B5CF6`).
@@ -44,6 +45,7 @@ Die Seitenleiste enthält ein adaptives, zweistufiges Formular zur Projekterstel
 - **Projekt Hinzufügen**: Primäre Schaltfläche zum Bestätigen und Speichern.
 
 ### Erweiterte Schublade (Stufe 2)
+
 - **Emoji-Auswahl**: Popover-Menü zur Zuweisung eines Emoji-Icons für das Projekt.
 - **Tag-Vorschlagswolke**: Eingabefeld für kommagetrennte Tags mit automatischer Vorschlagswolke aus bestehenden Projekten. Ein Klick auf einen Tag-Chip fügt diesen direkt in das Feld ein.
 - **Projektbeschreibung**: Mehrzeiliges Textfeld für Notizen und Kontext.

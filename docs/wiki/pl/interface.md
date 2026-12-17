@@ -37,6 +37,7 @@ Poza układem okna TimeLog obsługuje trzy niezależne poziomy skalowania kontro
 Pasek boczny zawiera adaptacyjny, dwupoziomowy formularz tworzenia projektu z wierszem podstawowym oraz rozwijaną szufladą opcji zaawansowanych:
 
 ### Wiersz Podstawowy (Poziom 1)
+
 - **Nazwa Projektu**: Pole tekstowe do natychmiastowego wpisania nazwy (naciśnięcie Enter od razu tworzy projekt).
 - **Zdefiniowana Paleta**: Sześć gotowych próbek kolorów (`rose`, `teal`, `amber`, `violet`, `indigo`, `emerald`).
 - **Wybór Niestandardowego Koloru (Paintbrush)**: Przycisk z ikoną Paintbrush (pędzel) na końcu palety otwiera próbnik kolorów obsługujący dowolny kod HEX (np. `#8B5CF6`).
@@ -44,6 +45,7 @@ Pasek boczny zawiera adaptacyjny, dwupoziomowy formularz tworzenia projektu z wi
 - **Przycisk Dodawania Projektu**: Przycisk zatwierdzający i zapisujący nowy projekt.
 
 ### Rozwijana Szuflada Opcji Zaawansowanych (Poziom 2)
+
 - **Wybór Ikony Emoji**: Dedykowany selektor popover przypisujący ikonę emoji do projektu.
 - **Chmura Sugestii Tagów**: Pole tagów rozdzielanych przecinkami z dynamiczną chmurą podpowiedzi skanującą istniejące projekty. Kliknięcie kafelka tagu dodaje go bezpośrednio do pola bez konieczności wpisywania.
 - **Opis Projektu**: Opcjonalne pole tekstowe na notatki i zakres projektu.
@@ -128,4 +130,3 @@ TimeLog oferuje 10 w pełni wspieranych języków interfejsu (`en`, `pl`, `de`, 
 - **Szybki selektor**: Błyskawiczna zmiana języka jednym kliknięciem z poziomu nagłówka lub siatki w Ustawieniach.
 - **Modal wyboru języka**: Dostępny modal (`LanguageSelectionModal`) z pełną obsługą klawiatury (`RadioGroup`), rodzimymi nazwami języków i wskaźnikami aktywnego rozstrzygnięcia systemowego.
 - **Własne nadpisania tłumaczeń**: Możliwość nadpisania dowolnego klucza systemowego w wybranej domenie (`common`, `settings`, `task` itp.) bezpośrednio w Ustawieniach bez edytowania plików słowników.
-
