@@ -221,19 +221,21 @@ The in-app CLI (`src/features/cli/`) is integrated through `CliRouter` (`src/com
 
 Test structure, naming and isolation rules: [`testing_standards.md`](../../.agents/rules/testing_standards.md).
 
-Architecture tests guard the boundaries this document describes, once for each runtime. The TypeScript suite ([`tests/architecture/specs/`](../../tests/architecture/specs)) checks module layers and cycles, component and runtime boundaries, raw HTML and motion primitives, theming, i18n dictionaries and quality gates, test governance and the nested-if depth cap ([LIMITS.md](LIMITS.md#nested-if-depth)). The Rust suite ([`src-tauri/tests/architecture/`](../../src-tauri/tests/architecture)) checks module layers, cycles, typed errors, SQL and Tauri isolation, exporter isolation and the report bindings. Each directory holds the specs and is the source of truth for what is enforced.
+Architecture tests guard the boundaries this document describes, once for each runtime. The TypeScript suite ([`tests/architecture/`](../../tests/architecture)) holds the specs in `specs/` and the rule/core unit tests in `unit/`; it checks module layers and cycles, component and runtime boundaries, raw HTML and motion primitives, theming, i18n dictionaries and quality gates, test governance and the nested-if depth cap ([LIMITS.md](LIMITS.md#nested-if-depth)). The Rust suite ([`src-tauri/tests/architecture/`](../../src-tauri/tests/architecture)) checks module layers, cycles, typed errors, SQL and Tauri isolation, exporter isolation and the report bindings. Each directory holds the specs and is the source of truth for what is enforced.
 
 ### Continuous Integration & PR Quality Gates
 
-Pull requests are verified automatically by `.github/workflows/pr-checks.yml`:
+One reusable workflow, [`.github/workflows/verify.yml`](../../.github/workflows/verify.yml), defines "green" for every level of the verification ladder. Each level is a superset of the one below, expressed with `inputs.level` conditions in that file:
 
-- **Path-Based Change Filtering (`dorny/paths-filter@v3`)**: Detects modifications to `frontend` (`src/**`, `tests/**`), `rust` (`src-tauri/**`), and `documentation` (`docs/**`, `*.md`).
-- **Event-Tiered Execution**:
-  - `opened`: Runs complete test suites for modified stacks.
-  - `synchronize` / `reopened`: Runs selective test suites restricted to changed files and their direct dependents (`vitest related --run`, focused cargo tests).
-- **Architecture Matrix**: Conditionally triggers TypeScript (`tests/architecture/`) or Rust (`src-tauri/tests/architecture/`) AST governance suites based on layer changes.
-- **Documentation Parity**: Changes touching documentation trigger `check-docs` (`bun run docs:validate`), checking link validity and naming across the manifesto and the public wiki, and file parity across the wiki locale directories under [`docs/wiki/`](../../docs/wiki/). The app's own locale set is `SUPPORTED_LOCALES` in [`src/common/i18n/locales.ts`](../../src/common/i18n/locales.ts); it is separate from the wiki locales.
-- **Unified Status Gate**: A single required status check `pr-gate` acts as the definitive merge gate for human and automated review.
+| Level | Caller | What runs |
+| --- | --- | --- |
+| `pr` | `pr-checks.yml` on `pull_request` | Path-filtered `dorny/paths-filter@v3` matrix (`frontend`, `rust`, `documentation`, `e2e`, `layout_geometry`, `ci_config`). `opened` runs full unit and integration suites; `synchronize` / `reopened` runs related tests. Includes both architecture suites (TypeScript `tests/architecture` — specs and rule unit tests — and Rust `architecture_tests`), smoke, reports-print and layout-geometry E2E, and the TypeScript bindings drift check. |
+| `main` | `test.yml` on push to `main` and nightly schedule | `pr` without path filters, so every job runs, plus the full Playwright suite (`bun run test:e2e`), per-suite coverage artifacts, the merged coverage report, and an application build. The summary job writes a short job summary on every non-`pr` run (push to `main`, nightly schedule, manual dispatch and release pre-flight). |
+| `release` | `release.yml` pre-flight | `main` plus the Tauri desktop packages and the web/PWA build, both waiting for every verification job before building. |
+
+- **Documentation Parity**: Changes touching documentation trigger `docs:validate` (link validity and naming across the manifesto and the public wiki, plus file parity across the wiki locale directories under [`docs/wiki/`](../../docs/wiki/)) and `docs:lint`. The app's own locale set is `SUPPORTED_LOCALES` in [`src/common/i18n/locales.ts`](../../src/common/i18n/locales.ts); it is separate from the wiki locales.
+- **Unified Status Gate**: On pull requests the `PR Gate (Unified Check)` job stays in `pr-checks.yml` and evaluates the results exposed by `verify.yml`, so the required check name stays exact. Jobs inside `verify.yml` keep their labels (`Detect Changes`, `Documentation Quality Gate`, `Frontend Quality Gate`, `Rust Quality Gate`, `E2E Smoke Tests`, `Layout Geometry E2E`), which GitHub renders with the caller job as a prefix (`Verify PR / <job>`).
+- **Shared setup**: Bun install with cache, the Rust toolchain with cache, and Playwright browsers live in composite actions under [`.github/actions/`](../../.github/actions/).
 
 ---
 

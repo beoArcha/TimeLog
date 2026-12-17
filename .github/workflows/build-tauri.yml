@@ -34,6 +34,7 @@ jobs:
 
     env:
       APP_VERSION: ${{ inputs.version }}
+      RUSTFLAGS: ${{ matrix.platform == 'ubuntu-22.04' && '-C link-arg=-fuse-ld=lld' || '' }}
 
     steps:
       - uses: actions/checkout@v4
@@ -63,8 +64,6 @@ jobs:
           chmod +x src-tauri/target/universal-apple-darwin/release/oxy
 
       - name: Build Tauri Artifacts
-        env:
-          RUSTFLAGS: ${{ matrix.platform == 'ubuntu-22.04' && '-C link-arg=-fuse-ld=lld' || '' }}
         run: bun x tauri build ${{ matrix.args }} --bundles ${{ matrix.bundles }}
 
       - name: List Built Artifacts (debug)

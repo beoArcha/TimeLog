@@ -14,354 +14,42 @@ permissions:
   checks: write
 
 jobs:
-  detect-changes:
-    name: Detect Changes
-    runs-on: ubuntu-latest
-    outputs:
-      frontend: ${{ steps.filter.outputs.frontend }}
-      frontend_files: ${{ steps.filter.outputs.frontend_files }}
-      rust: ${{ steps.filter.outputs.rust }}
-      documentation: ${{ steps.filter.outputs.documentation }}
-      e2e: ${{ steps.filter.outputs.e2e }}
-      layout_geometry: ${{ steps.filter.outputs.layout_geometry }}
-      ci_config: ${{ steps.filter.outputs.ci_config }}
-      is_opened: ${{ github.event.action == 'opened' }}
-    steps:
-      - uses: actions/checkout@v4
-      - uses: dorny/paths-filter@v3
-        id: filter
-        with:
-          list-files: shell
-          filters: |
-            documentation:
-              - 'docs/**'
-              - 'docs/task_list/**'
-              - '.agents/**'
-              - 'AGENTS.md'
-              - 'CLAUDE.md'
-              - '*.md'
-              - '**/*.md'
-              - '.markdownlint*'
-              - '.codacy.yml'
-              - 'scripts/validate-docs.js'
-              - 'scripts/docs-contract.js'
-            frontend:
-              - 'src/**'
-              - 'tests/unit/**'
-              - 'tests/integration/**'
-              - 'tests/architecture/**'
-              - 'tests/smoke/**'
-              - 'tests/shared/**'
-              - 'tests/fixtures/**'
-              - 'package.json'
-              - 'bun.lock'
-              - 'bun.lockb'
-              - 'tsconfig*.json'
-              - 'vite.config.*'
-              - 'eslint.config.*'
-              - 'components.json'
-              - 'app.config.json'
-              - 'stryker.config.*'
-              - 'scripts/**'
-              - 'docs/manifesto/LIMITS.md'
-            rust:
-              - 'src-tauri/**'
-              - 'docs/manifesto/LIMITS.md'
-              - 'src/bindings/**'
-              - 'tests/fixtures/**'
-              - 'tests/shared/fixtures/**'
-              - 'Cargo.toml'
-              - 'Cargo.lock'
-              - 'rust-toolchain*'
-              - '**/rust-toolchain*'
-              - '.cargo/**'
-            e2e:
-              - 'tests/e2e/**'
-            layout_geometry:
-              - 'src/layouts/**'
-              - 'src/**/*.css'
-              - 'tests/e2e/specs/layout-alignment-geometry.spec.ts'
-              - 'tests/e2e/pages/BasePage.ts'
-              - 'tests/e2e/pages/MainLayoutPage.ts'
-              - 'tests/e2e/fixtures/**'
-              - 'tests/e2e/config/playwright.config.ts'
-              - 'config/devServer.ts'
-              - 'app.config.json'
-              - 'vite.config.*'
-              - 'package.json'
-              - 'bun.lock'
-              - 'bun.lockb'
-            ci_config:
-              - '.github/**'
-              - 'scripts/ci/**'
+  verify:
+    name: Verify PR
+    uses: ./.github/workflows/verify.yml
+    with:
+      level: pr
+    secrets: inherit
 
-  check-docs:
-    name: Documentation Quality Gate
-    needs: [detect-changes]
-    if: needs.detect-changes.outputs.documentation == 'true' || needs.detect-changes.outputs.ci_config == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-frontend
-
-      - name: Documentation Parity & Integrity Validation
-        shell: bash
-        run: bun run docs:validate
-
-      - name: Markdown Lint
-        shell: bash
-        run: bun run docs:lint
-
-  check-frontend:
-    name: Frontend Quality Gate
-    needs: [detect-changes]
-    if: needs.detect-changes.outputs.frontend == 'true' || needs.detect-changes.outputs.ci_config == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-frontend
-
-      - name: TypeScript Check
-        shell: bash
-        run: bun run typecheck
-
-      - name: ESLint
-        shell: bash
-        run: bun run lint
-
-      - name: Run Architecture Specs
-        shell: bash
-        run: bun x vitest run tests/architecture/specs
-
-      - name: Tiered Vitest Execution
-        env:
-          IS_OPENED: ${{ needs.detect-changes.outputs.is_opened }}
-          FRONTEND_FILES: ${{ needs.detect-changes.outputs.frontend_files }}
-        shell: bash
-        run: |
-          set -e
-          echo "=== Tiered Vitest Execution ==="
-          echo "PR action opened: $IS_OPENED"
-          echo "Frontend changed files: $FRONTEND_FILES"
-
-          if [ "$IS_OPENED" = "true" ]; then
-            echo "PR opened: running comprehensive unit and integration test suites..."
-            bun x vitest run tests/unit tests/integration
-            exit 0
-          fi
-
-          # PR synchronize / reopened: evaluate changed files
-          RUN_FULL=false
-
-          if [ -z "$FRONTEND_FILES" ]; then
-            echo "No specific frontend files detected. Falling back to full test suite..."
-            RUN_FULL=true
-          else
-            for file in $FRONTEND_FILES; do
-              case "$file" in
-                package.json|bun.lockb|bun.lock|tsconfig*.json|vite.config.*|eslint.config.*|scripts/*|scripts/**|.github/*|.github/**|*/types/*|*types.ts|*types.d.ts|src/common/*|src/common/**|tests/*|tests/**)
-                  echo "Detected configuration, test suite, shared, or core types change in: $file"
-                  RUN_FULL=true
-                  break
-                  ;;
-              esac
-            done
-          fi
-
-          if [ "$RUN_FULL" = "true" ]; then
-            echo "Triggering full unit and integration test suites due to configuration/shared/test changes..."
-            bun x vitest run tests/unit tests/integration
-          else
-            echo "Running related unit and integration tests for modified frontend components/functions..."
-            set -o pipefail
-            bun x vitest related --run --exclude "tests/smoke/**" --exclude "tests/architecture/**" --exclude "tests/e2e/**" $FRONTEND_FILES 2>&1 | tee vitest_related.log
-            RELATED_EXIT=${PIPESTATUS[0]}
-
-            if [ $RELATED_EXIT -ne 0 ]; then
-              echo "::error::vitest related run failed with code $RELATED_EXIT"
-              exit $RELATED_EXIT
-            fi
-
-            if grep -q "No test files found" vitest_related.log || grep -q "No tests found" vitest_related.log; then
-              echo "No related test files found for changed components. Falling back to full unit and integration suite..."
-              bun x vitest run tests/unit tests/integration
-            else
-              echo "Related tests passed successfully."
-            fi
-          fi
-
-  check-rust:
-    name: Rust Quality Gate
-    needs: [detect-changes]
-    if: needs.detect-changes.outputs.rust == 'true' || needs.detect-changes.outputs.ci_config == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
-    env:
-      CARGO_PROFILE_DEV_DEBUG: 0
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-rust
-        with:
-          components: rustfmt, clippy
-          install-linux-deps: "true"
-
-      - name: Check Formatting
-        shell: bash
-        run: cargo fmt --manifest-path src-tauri/Cargo.toml -- --check
-
-      - name: Run Clippy
-        shell: bash
-        run: cargo clippy --manifest-path src-tauri/Cargo.toml -- -D warnings
-
-      - name: Run Rust Architecture Tests
-        shell: bash
-        run: cargo test --manifest-path src-tauri/Cargo.toml --test architecture_tests
-
-      - name: Run Rust Test Suite
-        shell: bash
-        run: cargo test --manifest-path src-tauri/Cargo.toml
-
-      - name: Regenerate TypeScript Bindings
-        shell: bash
-        run: cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing
-
-      - name: Check Bindings Drift
-        shell: bash
-        run: |
-          if ! git diff --exit-code -- src/bindings; then
-            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types. Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
-            exit 1
-          fi
-          if git status --porcelain -- src/bindings | grep -q '^??'; then
-            echo "::error::TypeScript bindings in src/bindings are out of sync with the Rust types (new untracked files). Run \`cargo test --manifest-path src-tauri/Cargo.toml --test export_bindings_when_testing\` and commit the regenerated files in src/bindings."
-            git status --porcelain -- src/bindings
-            exit 1
-          fi
-
-  check-e2e:
-    name: E2E Smoke Tests
-    needs: [detect-changes]
-    if: >-
-      (needs.detect-changes.outputs.frontend == 'true' ||
-       needs.detect-changes.outputs.rust == 'true' ||
-       needs.detect-changes.outputs.e2e == 'true' ||
-       needs.detect-changes.outputs.ci_config == 'true' ||
-       needs.detect-changes.outputs.is_opened == 'true') &&
-      (needs.detect-changes.outputs.documentation != 'true' ||
-       needs.detect-changes.outputs.frontend == 'true' ||
-       needs.detect-changes.outputs.rust == 'true' ||
-       needs.detect-changes.outputs.e2e == 'true' ||
-       needs.detect-changes.outputs.ci_config == 'true')
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    env:
-      CARGO_PROFILE_DEV_DEBUG: 0
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-frontend
-      # Rust is required here only for `cargo test --test smoke_test` (part of `bun run test:smoke`).
-      - uses: ./.github/actions/setup-rust
-        with:
-          install-linux-deps: "true"
-
-      - name: Run Smoke Test Suite
-        shell: bash
-        run: bun run test:smoke
-
-      - name: Install Playwright Chromium System Dependencies
-        shell: bash
-        run: bun x playwright install-deps chromium
-
-      - name: Install Playwright Chromium
-        shell: bash
-        env:
-          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
-        run: |
-          for attempt in 1 2 3; do
-            echo "Chromium download attempt: $attempt/3"
-
-            if bun x playwright install chromium; then
-              exit 0
-            fi
-
-            if [ "$attempt" -lt 3 ]; then
-              echo "::warning::Chromium download failed; retrying in $((attempt * 10)) seconds."
-              sleep "$((attempt * 10))"
-            fi
-          done
-
-          echo "::error::Failed to install Playwright Chromium after 3 attempts."
-          exit 1
-
-      - name: Run Reports Print E2E Spec
-        shell: bash
-        run: bun run test:e2e:print
-
-  check-layout-geometry:
-    name: Layout Geometry E2E
-    needs: [detect-changes]
-    if: needs.detect-changes.outputs.layout_geometry == 'true'
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    steps:
-      - uses: actions/checkout@v4
-      - uses: ./.github/actions/setup-frontend
-
-      - name: Install Playwright Chromium System Dependencies
-        shell: bash
-        run: bun x playwright install-deps chromium
-
-      - name: Install Playwright Chromium
-        shell: bash
-        env:
-          PLAYWRIGHT_DOWNLOAD_CONNECTION_TIMEOUT: 120000
-        run: |
-          for attempt in 1 2 3; do
-            echo "Chromium download attempt: $attempt/3"
-
-            if bun x playwright install chromium; then
-              exit 0
-            fi
-
-            if [ "$attempt" -lt 3 ]; then
-              echo "::warning::Chromium download failed; retrying in $((attempt * 10)) seconds."
-              sleep "$((attempt * 10))"
-            fi
-          done
-
-          echo "::error::Failed to install Playwright Chromium after 3 attempts."
-          exit 1
-
-      - name: Run Layout Alignment Geometry E2E Spec
-        shell: bash
-        run: bun x playwright test tests/e2e/specs/layout-alignment-geometry.spec.ts --config=tests/e2e/config/playwright.config.ts
-
+  # The gate stays in the caller so GitHub renders the required check name
+  # exactly as `PR Gate (Unified Check)`; called-workflow jobs are prefixed
+  # with the caller job name ("Verify PR / <job>").
   pr-gate:
     name: PR Gate (Unified Check)
-    needs: [detect-changes, check-docs, check-frontend, check-rust, check-e2e, check-layout-geometry]
+    needs: [verify]
     if: always()
     runs-on: ubuntu-latest
     steps:
       - name: Evaluate Upstream Quality Gates
         shell: bash
         env:
-          DETECT_CHANGES_RES: ${{ needs.detect-changes.result }}
-          CHECK_DOCS_RES: ${{ needs.check-docs.result }}
-          CHECK_FRONTEND_RES: ${{ needs.check-frontend.result }}
-          CHECK_RUST_RES: ${{ needs.check-rust.result }}
-          CHECK_E2E_RES: ${{ needs.check-e2e.result }}
-          LAYOUT_GEOMETRY_RES: ${{ needs.check-layout-geometry.result }}
-          LAYOUT_GEOMETRY_CHANGED: ${{ needs.detect-changes.outputs.layout_geometry }}
-          DOCS_CHANGED: ${{ needs.detect-changes.outputs.documentation }}
-          FRONTEND_CHANGED: ${{ needs.detect-changes.outputs.frontend }}
-          RUST_CHANGED: ${{ needs.detect-changes.outputs.rust }}
-          E2E_CHANGED: ${{ needs.detect-changes.outputs.e2e }}
-          CI_CONFIG_CHANGED: ${{ needs.detect-changes.outputs.ci_config }}
-          IS_OPENED: ${{ needs.detect-changes.outputs.is_opened }}
+          VERIFY_RESULT: ${{ needs.verify.result }}
+          DETECT_CHANGES_RES: ${{ needs.verify.outputs.detect_changes_result }}
+          CHECK_DOCS_RES: ${{ needs.verify.outputs.check_docs_result }}
+          CHECK_FRONTEND_RES: ${{ needs.verify.outputs.check_frontend_result }}
+          CHECK_RUST_RES: ${{ needs.verify.outputs.check_rust_result }}
+          CHECK_E2E_RES: ${{ needs.verify.outputs.check_e2e_result }}
+          LAYOUT_GEOMETRY_RES: ${{ needs.verify.outputs.check_layout_geometry_result }}
+          LAYOUT_GEOMETRY_CHANGED: ${{ needs.verify.outputs.layout_geometry }}
+          DOCS_CHANGED: ${{ needs.verify.outputs.documentation }}
+          FRONTEND_CHANGED: ${{ needs.verify.outputs.frontend }}
+          RUST_CHANGED: ${{ needs.verify.outputs.rust }}
+          E2E_CHANGED: ${{ needs.verify.outputs.e2e }}
+          CI_CONFIG_CHANGED: ${{ needs.verify.outputs.ci_config }}
+          IS_OPENED: ${{ needs.verify.outputs.is_opened }}
         run: |
           echo "=== PR Quality Gate Evaluation ==="
+          echo "Verify Workflow:  result=$VERIFY_RESULT"
           echo "Detect Changes:   result=$DETECT_CHANGES_RES"
           echo "Check Docs:       result=$CHECK_DOCS_RES, changed=$DOCS_CHANGED"
           echo "Check Frontend:   result=$CHECK_FRONTEND_RES, changed=$FRONTEND_CHANGED"
@@ -373,6 +61,12 @@ jobs:
           echo "=================================="
 
           FAILED=false
+
+          # 0. The reusable verification workflow itself must not have failed or been cancelled
+          if [ "$VERIFY_RESULT" = "failure" ] || [ "$VERIFY_RESULT" = "cancelled" ]; then
+            echo "::error::verify workflow did not succeed (result: $VERIFY_RESULT)"
+            FAILED=true
+          fi
 
           # 1. detect-changes must succeed
           if [ "$DETECT_CHANGES_RES" != "success" ]; then
