@@ -541,6 +541,7 @@ CI on Linux on demand only.
   - no limit from `LIMITS.md` is written as a number in `AGENTS.md`, the rules, the manifesto or the task list (the
     patterns are listed in the validator).
 - **Acceptance:** each check has a failing fixture in the validator tests; `bun run docs:validate` passes on `main`.
+- **Done:** #171
 
 ### P23-12 — Rules: one home per fact, two layers
 
@@ -621,6 +622,18 @@ CI on Linux on demand only.
 - **Acceptance:** every gate sentence has a pass or fail with its evidence linked relatively; no committed file
   contains a machine-specific path; a failure becomes a new card in this file (or the next phase) before the gate
   is signed off; the user signs off on the evidence.
+
+## Decisions that reach later phases
+
+Owner answers of 2026-12-17 that this phase does not implement. They become cards when the phase file is written.
+
+- **Restore from the archive** (OD-2): an archived task or project can be brought back, for when it was archived by
+  mistake. Already planned as CLIX-18 in Phase 25 for tasks; extend it to projects.
+- **Undo a deletion** (OD-2): the same for a deleted task, project or log, so a deletion is not final at once. New
+  item for Phase 25; it needs a soft-delete or trash design in both persistence implementations.
+- **Currency stored with the data** (OD-3, open): the currency may change over time, so a billed amount should keep
+  the currency it was computed in. Whether a currency may change at all, and where it is stored, is decided before
+  the compatibility break around Phase 27.
 
 ## Dependency schema
 
@@ -705,15 +718,3 @@ flowchart LR
 | Gate | P23-90 | after every lane is merged |
 
 Lanes 1 to 6 run at the same time. CLIX-05 goes before CLIX-07 because `db restore` reuses its confirmation rule.
-
-## Decisions that reach later phases
-
-Owner answers of 2026-12-17 that this phase does not implement. They become cards when the phase file is written.
-
-- **Restore from the archive** (OD-2): an archived task or project can be brought back, for when it was archived by
-  mistake. Already planned as CLIX-18 in Phase 25 for tasks; extend it to projects.
-- **Undo a deletion** (OD-2): the same for a deleted task, project or log, so a deletion is not final at once. New
-  item for Phase 25; it needs a soft-delete or trash design in both persistence implementations.
-- **Currency stored with the data** (OD-3, open): the currency may change over time, so a billed amount should keep
-  the currency it was computed in. Whether a currency may change at all, and where it is stored, is decided before
-  the compatibility break around Phase 27.

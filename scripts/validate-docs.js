@@ -1,6 +1,15 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import {
+  checkCoreLineLimit,
+  checkEnforcedMarkers,
+  checkLimitNumbers,
+  checkPhaseDocuments,
+  checkRuleFileListing,
+  validateInternalLinks,
+} from './docs-contract.js';
+import { readLimits } from '../tests/shared/limits.ts';
 
 export const PROJECT_ROOT = path.resolve(import.meta.dirname, '..');
 export const WIKI_DIR = path.resolve(PROJECT_ROOT, 'docs/wiki');
@@ -161,6 +170,105 @@ export function scanContent(filePath, relPath, options = {}, errors = []) {
   return errors;
 }
 
+function toPosixRel(absPath) {
+  return path.relative(PROJECT_ROOT, absPath).split(path.sep).join('/');
+}
+
+function walkRelFiles(dir) {
+  const absDir = path.join(PROJECT_ROOT, dir);
+  if (!fs.existsSync(absDir)) return [];
+  const results = [];
+  const stack = [absDir];
+  while (stack.length > 0) {
+    const current = stack.pop();
+    for (const entry of fs.readdirSync(current, { withFileTypes: true })) {
+      if (entry.isDirectory()) {
+        stack.push(path.join(current, entry.name));
+      } else if (entry.isFile()) {
+        results.push(toPosixRel(path.join(current, entry.name)));
+      }
+    }
+  }
+  return results.sort();
+}
+
+function readDocument(relPath) {
+  return { path: relPath, content: fs.readFileSync(path.join(PROJECT_ROOT, relPath), 'utf-8') };
+}
+
+function validateDocumentationContract(errors) {
+  const fileExists = (relPath) => fs.existsSync(path.join(PROJECT_ROOT, relPath));
+
+  const ruleFiles = walkRelFiles('.agents/rules').filter((file) => file.endsWith('.md'));
+  const taskListFiles = walkRelFiles('docs/task_list').filter((file) => file.endsWith('.md'));
+  const reviewFiles = walkRelFiles('docs/reviews').filter((file) => file.endsWith('.md'));
+  const manifestoFiles = walkRelFiles('docs/manifesto').filter((file) => file.endsWith('.md'));
+
+  const contractPaths = [];
+  for (const relPath of ['AGENTS.md', 'CLAUDE.md']) {
+    if (fileExists(relPath)) contractPaths.push(relPath);
+  }
+  contractPaths.push(...ruleFiles, ...taskListFiles, ...reviewFiles);
+  if (fileExists('README.md')) contractPaths.push('README.md');
+  contractPaths.push(...manifestoFiles.filter(fileExists));
+
+  const contractDocs = contractPaths.map(readDocument);
+  const anchorPaths = [...new Set([...contractPaths, 'README.md', ...manifestoFiles].filter(fileExists))];
+  const anchorDocuments = anchorPaths.map(readDocument);
+
+  errors.push(...validateInternalLinks(contractDocs, { exists: fileExists, anchorDocuments }));
+
+  const agentsDoc = contractDocs.find((doc) => doc.path === 'AGENTS.md');
+  const claudeDoc = contractDocs.find((doc) => doc.path === 'CLAUDE.md');
+  if (agentsDoc) {
+    errors.push(
+      ...checkRuleFileListing({
+        agentsContent: agentsDoc.content,
+        claudeContent: claudeDoc?.content ?? '',
+        ruleFiles,
+        fileExists,
+      })
+    );
+  }
+
+  const archFiles = [
+    ...walkRelFiles('tests/architecture/specs/suites').filter((file) => file.endsWith('.suite.ts')),
+    ...walkRelFiles('tests/architecture/specs').filter((file) => file.endsWith('.arch.test.ts')),
+    ...walkRelFiles('src-tauri/tests/architecture').filter((file) => file.endsWith('_test.rs')),
+  ];
+  const enforcedDocs = contractDocs.filter(
+    (doc) => doc.path === 'AGENTS.md' || doc.path.startsWith('.agents/rules/')
+  );
+  errors.push(
+    ...checkEnforcedMarkers(enforcedDocs, archFiles, { eslintExists: fileExists('eslint.config.js') })
+  );
+
+  const phaseDocs = contractDocs.filter((doc) => /^docs\/task_list\/phase-\d+\.md$/.test(doc.path));
+  errors.push(...checkPhaseDocuments(phaseDocs));
+
+  let limits;
+  try {
+    limits = readLimits();
+  } catch (error) {
+    errors.push(`Failed to read limits from docs/manifesto/LIMITS.md: ${error.message}`);
+    return;
+  }
+
+  const limitDocs = [
+    ...(agentsDoc ? [agentsDoc] : []),
+    ...contractDocs.filter((doc) => doc.path.startsWith('.agents/rules/')),
+    ...contractDocs.filter((doc) => doc.path === 'docs/task_list/README.md'),
+    ...anchorDocuments.filter(
+      (doc) => doc.path.startsWith('docs/manifesto/') && doc.path !== 'docs/manifesto/LIMITS.md'
+    ),
+  ];
+  errors.push(...checkLimitNumbers(limitDocs, limits.values));
+
+  if (agentsDoc) {
+    errors.push(...checkCoreLineLimit(agentsDoc.content, limits.require('rules.core.max-lines')));
+  }
+}
+
 export function runValidation() {
   const errors = [];
 
@@ -220,6 +328,10 @@ export function runValidation() {
   if (fs.existsSync(path.join(WIKI_DIR, 'README.md'))) {
     scanContent(path.join(WIKI_DIR, 'README.md'), 'docs/wiki/README.md', { isWiki: true }, errors);
   }
+
+  // 6. Documentation contract: links, rule listing, enforced markers, phase
+  //    structure, limit numbers and rules core size.
+  validateDocumentationContract(errors);
 
   if (errors.length > 0) {
     console.error(`\x1b[31mValidation failed with ${errors.length} error(s):\x1b[0m\n`);
