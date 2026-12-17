@@ -101,6 +101,7 @@ end of this file.
   stale downgrade and an exempt extension; the failure message names the path, the measured LOC and the limit; the
   warning list is printed on every run.
 - **Closes:** the LOC row of [ARCH-05](../reviews/architecture-tests-2026-12/README.md#arch-05-p2-documented-as-enforced-not-enforced)
+- **Done:** #171
 
 ## Group B — Report data correctness
 

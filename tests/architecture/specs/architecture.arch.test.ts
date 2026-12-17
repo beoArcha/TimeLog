@@ -5,6 +5,7 @@ import { registerCircularDependenciesSuite } from './suites/circular-dependencie
 import { registerComponentsBoundarySuite } from './suites/components-boundary.suite';
 import { registerEngineBoundarySuite } from './suites/engine-boundary.suite';
 import { registerExporterIsolationSuite } from './suites/exporter-isolation.suite';
+import { registerFileLengthSuite } from './suites/file-length.suite';
 import { registerI18nQualityGatesSuite } from './suites/i18n-quality-gates.suite';
 import { registerJsxContentModelSuite } from './suites/jsx-content-model.suite';
 import { registerMaxNestedIfsSuite } from './suites/max-nested-ifs.suite';
@@ -35,6 +36,7 @@ registerCircularDependenciesSuite(graphs);
 registerComponentsBoundarySuite(graphs);
 registerEngineBoundarySuite(graphs);
 registerExporterIsolationSuite(graphs);
+registerFileLengthSuite();
 registerI18nQualityGatesSuite(graphs);
 registerJsxContentModelSuite(graphs);
 registerMaxNestedIfsSuite(graphs);

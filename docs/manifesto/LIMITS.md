@@ -10,10 +10,10 @@ Each row in a table is a `key -> value` pair: `Key | Value | Unit | Applies to |
 
 | Key | Value | Unit | Applies to | Why | Enforced by |
 | --- | --- | --- | --- | --- | --- |
-| `loc.source.warning` | 400 | physical lines | Source files (`.ts`, `.tsx`, `.js`, `.rs` outside test paths) | Review for cohesion and decomposition opportunities | planned (P23-02) |
-| `loc.source.error` | 600 | physical lines | Source files (`.ts`, `.tsx`, `.js`, `.rs` outside test paths) | Architecture-test violation unless an explicitly reviewed exception is accepted | planned (P23-02) |
-| `loc.test.warning` | 600 | physical lines | Test files (`tests/**`, `src-tauri/tests/**`, `*.test.ts(x)`, `*.spec.ts`) | Review for cohesion and decomposition opportunities | planned (P23-02) |
-| `loc.test.error` | 900 | physical lines | Test files (`tests/**`, `src-tauri/tests/**`, `*.test.ts(x)`, `*.spec.ts`) | Architecture-test violation unless an explicitly reviewed exception is accepted | planned (P23-02) |
+| `loc.source.warning` | 400 | physical lines | Source files (`.ts`, `.tsx`, `.js`, `.rs` outside test paths) | Review for cohesion and decomposition opportunities | `file-length` TS arch rule |
+| `loc.source.error` | 600 | physical lines | Source files (`.ts`, `.tsx`, `.js`, `.rs` outside test paths) | Architecture-test violation unless an explicitly reviewed exception is accepted | `file-length` TS arch rule |
+| `loc.test.warning` | 600 | physical lines | Test files (`tests/**`, `src-tauri/tests/**`, `*.test.ts(x)`, `*.spec.ts`) | Review for cohesion and decomposition opportunities | `file-length` TS arch rule |
+| `loc.test.error` | 900 | physical lines | Test files (`tests/**`, `src-tauri/tests/**`, `*.test.ts(x)`, `*.spec.ts`) | Architecture-test violation unless an explicitly reviewed exception is accepted | `file-length` TS arch rule |
 
 ## Nested if depth
 
