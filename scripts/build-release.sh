@@ -97,7 +97,10 @@ if [ "${SKIP_TESTS}" = false ]; then
     step "Executing Pre-Flight Quality Checks"
 
     echo "Running typecheck, lint, clippy, and rustfmt checks..."
-    bun run check
+    bun run typecheck
+    bun run lint
+    bun run lint:rust
+    bun run fmt:rust:check
     success "Typecheck, lint, and formatting passed."
 
     echo "Running Vitest test suite..."

@@ -279,8 +279,7 @@ If you prefer compiling oXyFlow directly from source:
 3. Run automated quality checks:
 
    ```bash
-   bun run check
-   bun run test
+   bun run verify
    ```
 
 4. Build release packages using the automated script:

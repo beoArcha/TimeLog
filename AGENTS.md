@@ -72,8 +72,7 @@ Bun is the only JavaScript toolchain. Never use `npm`, `npx`, `yarn` or `pnpm`, 
 | Vitest under parallel Cargo load | `bun run test -- --maxWorkers=50%` (see [Test timeouts](docs/manifesto/LIMITS.md#test-timeouts)) |
 | Graphify build / update / diagnose | `bun run graphify:build`, `bun run graphify:update`, `bun run graphify:diagnose` |
 | Graphify report / visualization | `bun run graphify:report`, `bun run graphify:viz` |
-
-`bun run check` and `bun run test:quality` chain steps with `;`, so their exit code reflects only the last step. Read the full output, or run the steps individually, before declaring them green. CI runs each step separately.
+| Full local verification (same steps as the PR gate, stops at first failure) | `bun run verify` |
 
 ---
 

@@ -80,10 +80,12 @@ if (-not $SkipTests) {
     Write-Step "Executing Pre-Flight Quality Checks"
 
     Write-Host "Running typecheck, lint, clippy, and rustfmt checks..."
-    & bun run check
-    if ($LASTEXITCODE -ne 0) {
-        Write-Failure "Pre-flight code quality checks failed."
-        exit $LASTEXITCODE
+    foreach ($script in @("typecheck", "lint", "lint:rust", "fmt:rust:check")) {
+        & bun run $script
+        if ($LASTEXITCODE -ne 0) {
+            Write-Failure "Pre-flight code quality checks failed ($script)."
+            exit $LASTEXITCODE
+        }
     }
     Write-Success "Typecheck, lint, and formatting passed."
 

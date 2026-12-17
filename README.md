@@ -192,11 +192,9 @@ bun run build:web
 ### Verification & Quality Gate
 
 ```bash
-# Run all quality checks (TypeScript, ESLint, Rust Clippy & fmt)
-bun run check
-
-# Run all test suites (Vitest unit/integration/arch + Cargo tests)
-bun run test:quality
+# Run the full local verification ladder (same steps as the PR gate,
+# stops at the first failure and exits non-zero)
+bun run verify
 
 # Validate documentation integrity, links, and locale parity
 bun run docs:validate
