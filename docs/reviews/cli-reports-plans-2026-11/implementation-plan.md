@@ -13,6 +13,7 @@ Mode: multi-agent, per `.agents/rules/multi_agent_workflow_standards.md`.
 **Goal:** deliver phases R1–R7 and R9 of the remediation plan plus R8.1 (browser exporters on `ReportDocument`). Finish by updating the documentation and releasing **1.16.0**.
 
 **Out of scope for 1.16** (recommendation, decision I2):
+
 - R8.2: new formats in the browser (DOCX, ODT, TOML, JSONL). In 1.16 the browser gets an explicit list of differences in CLI.md.
 - Charts as images in DOCX/ODT (D4, v2). In 1.16 these documents have tables with bars; XLSX and HTML have full charts.
 
@@ -209,6 +210,7 @@ Legend: **LOC** is a net estimate (without bindings and golden files). **Resourc
 **Worker (before the completion report):** only the commands in the "Verification" column plus `lint`/`typecheck` for its language. It does not run the full suite; that costs without adding value at this stage.
 
 **MAIN (after review, before the wave batch):** in the integration worktree, in parallel in the background, per the "Unified Verification Gate":
+
 - `bun run test`, `bun run typecheck`, `bun run lint`
 - `bun run test:rust`, `bun run lint:rust`, `bun run fmt:rust:check`, `bun run test:arch:rust`
 - `bun run test:e2e` when the wave touches UI or browser export (W15)

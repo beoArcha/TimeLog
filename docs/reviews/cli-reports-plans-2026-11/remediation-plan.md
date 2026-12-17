@@ -22,6 +22,7 @@ Basis: the CLI UX analysis of 2026-11-11 (a hands-on session on `oxy 1.14.3` wit
 - Along the way: fix the CLI bugs from the analysis, one machine JSON contract, and order in terminal output.
 
 **Out of scope:**
+
 - Integrations with external systems (Jira, BI, invoicing systems, webhooks for reports). Delivery belongs to the user's job.
 - Importing entries into oxy (`log import`). There is no such scenario (D11); it comes back with roadmap phase 25.
 - Incremental export (cursor, "changes since last time"). The job pulls a report for a period and overwrites it on the receiving side; it detects changes through `contentHash` (TASK-704).
@@ -102,6 +103,7 @@ ReportDocument
 ```
 
 Model rules:
+
 - time always in whole seconds, amounts in minor units (`*Minor`);
 - `share` is a fraction rounded in the Engine to 4 decimal places;
 - the model has no "formatted" fields, because formatting belongs to presentation;
@@ -161,6 +163,7 @@ Binary formats without `-o` return a syntax error, unless stdout is not a termin
 | AD-11 | Locale of human text: `--lang`, then the `cli_locale` config key, then `en`. Data formats, `--json` and error codes are always in English, regardless of locale. | Scripts and AI get stable text. Translation covers only what a human reads. |
 
 Explicit assumptions (after D6):
+
 - The machine contract is broken once, without aliases or a v1 mode. `schemaVersion` in every response and a CHANGELOG entry carry the information.
 - `report export`, `ReportTreeDto` and XSD v1 are removed from the CLI during phases R2–R4. `ReportTreeDto` may live only as an internal adapter between subphases, never as a released contract.
 - Browser plugins use their own copy of XSD v1 (`src/plugins/exporters/reportXmlSchema.ts`) until R8. Until then the browser and the CLI differ in XML version, which must be recorded in CLI.md.
@@ -172,30 +175,37 @@ Explicit assumptions (after D6):
 Every phase ends with a review subphase and a phase gate per `development_workflow_standards.md`.
 
 ### Phase R1: CLI correctness (without the new model)
+
 - R1.1: time zone and consistent ranges (TASK-101, TASK-102)
 - R1.2: lists without silent truncation (TASK-103)
 - R1.3: idempotent `start`/`stop` (TASK-104, TASK-105)
 - R1.4: argument validation, clap errors in the envelope, `-q`, `log rm` (TASK-106..TASK-109)
 - R1.Review
+
 **Dependencies:** none. **Gate:** parity fixtures and CLI.md updated, the manual session from the analysis passes without F-01..F-10.
 
 ### Phase R2: Canonical report model in the Engine
+
 - R2.1: `ReportRequest`/`ReportDocument` types + ts-rs (TASK-201)
 - R2.2: `Engine::build_report` in Rust, moving logic out of `report_handler`/`report_dto_builder` (TASK-202)
 - R2.3: amounts and per-day breakdown in the model (TASK-203)
 - R2.4: mirrored implementation in `EnginePlugin` + parity (TASK-204)
 - R2.5: architecture test for exporters (TASK-205)
 - R2.Review
+
 **Dependencies:** R1.1. **Gate:** `oxy report --json` returns `ReportDocument` v2. Browser and Rust produce an identical document for the same fixture.
 
 ### Phase R3: CLI machine contract
+
 - R3.1: success envelope for every command (TASK-301)
 - R3.2: structured `details` in errors (TASK-302)
 - R3.3: richer `status`/`today`/dashboard in JSON (TASK-303)
 - R3.Review
+
 **Dependencies:** R2.1 (shared type conventions). **Gate:** the contract test passes over every command with `--json`, and the JSON Schema is published.
 
 ### Phase R4: Data exporters v2
+
 - R4.1: exporter registry, `--format/--variant/-o -` (TASK-401)
 - R4.2: JSON + JSONL (TASK-402)
 - R4.3: CSV with options for Excel (TASK-403)
@@ -205,9 +215,11 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - ~~R4.7: TOML (TASK-407)~~ cut (D2, owner decision 2026-11-14)
 - R4.8: `report schema --format json|xml` (TASK-408)
 - R4.Review
+
 **Dependencies:** R2. **Gate:** the cross-format consistency test passes (TASK-409).
 
 ### Phase R5: Human reports
+
 - R5.0: Rust translator on the shared dictionaries + 10-locale completeness test (TASK-510, TASK-511)
 - R5.1: shared report layout + SVG chart generator (TASK-501)
 - R5.2: Markdown (TASK-502)
@@ -216,16 +228,20 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - R5.5: ODT (TASK-505, conditional on D1)
 - R5.6: `--entries`, `--no-notes` (TASK-506)
 - R5.Review
+
 **Dependencies:** R2, R4.1. **Gate:** files open in Word/LibreOffice without warnings (manual check by the user), golden tests pass.
 
 ### Phase R6: Terminal output
+
 - R6.1: table renderer, shared duration format, TTY/`NO_COLOR` detection (TASK-601)
 - R6.2: `start/stop/status` messages, short IDs, `✅` removed from lists (TASK-602)
 - R6.3: `project ls` with the rate, help with examples and separated global flags (TASK-603)
 - R6.Review
+
 **Dependencies:** R1. Can run in parallel with R2–R5.
 
 ### Phase R7: Pipeline readiness
+
 - R7.1: no silent database creation, reads without writes (TASK-701)
 - R7.2: strict filter matching in machine mode (TASK-702)
 - R7.3: correct output for an empty period in every format (TASK-703)
@@ -233,19 +249,24 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - R7.5: predictable file names (`--output-dir`) (TASK-705)
 - R7.6: "reports in pipelines" documentation and the column glossary (TASK-706)
 - R7.Review
+
 **Dependencies:** R1, R4 (R7.1 and R7.2 can land earlier, right after R1). **Gate:** the pipeline contract test (section 7) passes on the real binary, with no TTY and stdin closed.
 
 ### Phase R8: Export parity in the browser
+
 - R8.1: TS exporters moved to `ReportDocument` from the bindings (TASK-801)
 - R8.2: missing formats in the browser or an explicit list of differences (TASK-802, per D7)
 - R8.Review
+
 **Dependencies:** R2.4, R4, R5.
 
 ### Phase R9: i18n of terminal output and errors
+
 - R9.1: terminal messages (lists, confirmations, dashboard) from the `cli` domain (TASK-901)
 - R9.2: a truly localized user layer in the error envelope, `cli_machine_locale` removed or merged into `cli_locale` (TASK-902)
 - R9.3: clap help: decide whether to translate (TASK-903)
 - R9.Review
+
 **Dependencies:** R5.0, R6. **Gate:** `oxy --lang pl` gives Polish human messages, and stdout in `--json` is byte-for-byte identical for `--lang pl` and `--lang en`.
 
 ---
@@ -255,6 +276,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 > Card format: Problem/evidence → Goal → Scope → Solution → Dependencies → Risk → Tests → Acceptance criteria.
 
 ### TASK-101: Range boundaries in the user's zone
+
 - **Problem:** F-01. For example `report --today` at 00:30 in Warsaw (CET) still shows the previous UTC day.
 - **Goal:** `today/week/month` and the job presets `yesterday/last-week/last-month` computed in an IANA zone. `--from 2026-11-11` means local midnight. `--to` is exclusive (`[from, to)`), so consecutive periods neither overlap nor lose the 23:59:59 second. The response states the zone used.
 - **Scope:** `cli/handlers/report_bounds.rs`, `cli/shared/utils.rs::parse_date_bound`, `flow_handler.rs::handle_today`, `build_dashboard_dto`, `log_handler.rs::filter_and_sort_logs`. New global flag `--tz`.
@@ -265,6 +287,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** an entry at 2026-10-25 23:30 UTC lands in "today" 2026-10-26 for Europe/Warsaw. Every command with a range uses the same function (grep: no `Utc::now().format(DATE_FORMAT_DATE_ONLY)` in handlers).
 
 ### TASK-102: One definition of a week and mutually exclusive flags
+
 - **Problem:** F-02, F-07.
 - **Goal:** a week always starts on Monday (or on the setting, if one exists). `--today/--week/--month/--from|--to` in one clap group.
 - **Scope:** `parser/tier3_subsystems.rs`, `parser/tier2_entities.rs` (`log ls`), `log_handler.rs:258-283`.
@@ -274,6 +297,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** for the same fixture both commands have the same set of IDs.
 
 ### TASK-103: Lists without silent truncation
+
 - **Problem:** F-03.
 - **Goal:** a default limit only in human mode. In JSON no limit by default, and with an explicit `--limit` the meta contains `truncated` and `total`.
 - **Scope:** `log_handler.rs:254-301`.
@@ -281,6 +305,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** as above. In human mode a line under the list says "… and 5 more (use --limit)".
 
 ### TASK-104: Idempotent `start`
+
 - **Problem:** F-04.
 - **Goal:** `start X` while X is running changes nothing and returns `action: "already_running"`. `start Y` while X is running works like `switch`: in human mode the message says plainly that X was stopped, in JSON `action: "switched"` and `stopped` appear.
 - **Scope:** `flow_handler.rs:76-130`. The decision lives in the Engine (`engine/timer.rs`), because the browser `EnginePlugin` has the same behavior.
@@ -289,36 +314,42 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** after `start X; start X; stop` exactly one entry exists for X.
 
 ### TASK-105: `stop` predictable for scripts
+
 - **Problem:** F-05.
 - **Goal:** by default the `ENG_TIMER_INACTIVE` error stays (compatibility). A new `--if-running` flag gives exit 0 and `action: "noop"`. CLI.md is corrected.
 - **Scope:** `parser/tier1_flow.rs`, `flow_handler.rs:132-160`, `docs/manifesto/CLI.md:139`.
 - **Tests:** integration: subprocess `oxy stop --if-running --json` with no timer gives exit 0 and clean JSON.
 
 ### TASK-106: Parser errors in the machine envelope
+
 - **Problem:** F-06.
 - **Goal:** with `--json/--machine` every parser error (unknown command, missing argument, bad value) comes out as a `CliErrorEnvelope` on stderr with exit 2 and `code` = `CLI_SYNTAX_UNKNOWN_COMMAND` / `CLI_SYNTAX_INVALID_ARGS`. Help and version are unchanged.
 - **Scope:** `src-tauri/src/bin/oxy.rs:15-21, 67-72`, mapping `clap::error::ErrorKind` → `CliSyntaxError`.
 - **Tests:** subprocess: `oxy frobnicate --json` leaves stdout empty, and stderr parses as an envelope.
 
 ### TASK-107: `-q` semantics
+
 - **Problem:** F-08.
 - **Goal:** with `-q`, mutations print only the ID, exports print nothing, and lists print only rows without headers. Errors still go to stderr.
 - **Scope:** `shared/output.rs`, `project/task/log/report` handlers.
 - **Tests:** subprocess: `ID=$(oxy task add X -q)` returns exactly the UUID and `\n`.
 
 ### TASK-108: Confirmation for `log rm`
+
 - **Problem:** F-10.
 - **Goal:** in a TTY it asks "Delete entry … (45m, API tests)? [y/N]". Outside a TTY or with `--yes` it deletes without asking. In JSON it returns the deleted entry (undo possible through `log add`).
 - **Scope:** `parser/tier2_entities.rs`, `log_handler.rs:557-574`, `resolver/prompter.rs`.
 - **Tests:** unit with a fake `Prompter` (a refusal deletes nothing). `--yes` integration.
 
 ### TASK-109: `-o -` and export cleanup
+
 - **Problem:** F-09.
 - **Goal:** `-o -` writes to stdout. Binary formats to a terminal return a syntax error.
 - **Scope:** `exporters/mod.rs:138-144`, `report_handler.rs:42-60`.
 - **Tests:** subprocess: `report export -f csv -o -` gives CSV on stdout and creates no file named `-`.
 
 ### TASK-201: `ReportRequest` and `ReportDocument` types
+
 - **Problem:** F-13, F-14, F-17.
 - **Goal:** the types from section 3.2 in `src-tauri/src/types/` with `#[derive(TS)]` and `serde(rename_all = "camelCase")`, generated into `src/bindings/`.
 - **Scope:** a new module in `types/` (the implementation picks the name), `export_bindings_when_testing`.
@@ -326,6 +357,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** `ReportDocument.ts` exists in `src/bindings/`, and the type has no "formatted" fields.
 
 ### TASK-202: `Engine::build_report`
+
 - **Problem:** F-15.
 - **Goal:** all logic from `report_handler.rs:125-227` and `report_dto_builder.rs` moves to `engine::reports`. The CLI handler is under 60 LOC.
 - **Scope:** `engine/` (new submodule), `cli/handlers/report_handler.rs`, `report_dto_builder.rs` (removed), `exporters/rows.rs` (invariant validation moved to the Engine).
@@ -335,6 +367,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** the same numeric result as today for fixtures without a zone change.
 
 ### TASK-203: Amounts and per-day breakdown
+
 - **Problem:** F-20; charts need `days[]`.
 - **Goal:** `totals.billing[]`, `projects[].billing`, `tasks[].rate/amountMinor`, `entries[].amountMinor`, `days[]`.
 - **Scope:** `engine::reports`, `engine/billing.rs` (no logic change; usage only).
@@ -342,15 +375,18 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** the sum of `entries[].amountMinor` equals `totals.billing[].amountMinor` per currency; if rounding differs, the rule is documented in the model.
 
 ### TASK-204: Parity in the browser
+
 - **Goal:** `EnginePlugin` builds `ReportDocument` from the types in `src/bindings/`.
 - **Scope:** `src/plugins/` (Engine implementation), `CrossRuntimeParity.test.ts`, `tests/shared/fixtures/cli-parity-cases.json`.
 - **Tests:** parity: the same fixture yields deeply equal documents (with an injected clock and zone).
 
 ### TASK-205: Exporter architecture test
+
 - **Goal:** exporter modules (Rust and TS) do not import `persistence`, `repositories`, `engine` or the routers; they accept only `ReportDocument`.
 - **Scope:** `src-tauri/tests/architecture/`, `tests/architecture/` (rule + positive and negative tests per `testing_standards.md` §12).
 
 ### TASK-301: Success envelope
+
 - **Problem:** F-13.
 - **Goal:** every command with `--json` returns `{ schema: "oxy.<command>", schemaVersion, data, meta }`. Formatting depends on the mode: compact for `--machine`, readable for `--json` in a TTY.
 - **Scope:** `shared/output.rs` (a new variant instead of a raw `Json(String)`), all handlers.
@@ -358,56 +394,68 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Tests:** a contract test over the command list: stdout parses, has `schema` and `schemaVersion`, keys are camelCase.
 
 ### TASK-302: Structured error details
+
 - **Problem:** F-18.
 - **Goal:** the error envelope has `details: { candidates?: [{id,name}], suggestion?: {id,name}, field?, value? }`, also in machine mode.
 - **Scope:** `types/cli.rs` (`CliErrorEnvelope`), `error/cli_error.rs`, `error/envelope.rs`.
 - **Tests:** subprocess: an ambiguous target gives `details.candidates` of length 2.
 
 ### TASK-303: Richer `status` and `today`
+
 - **Problem:** F-19.
 - **Goal:** `status --json` returns, for every active timer, `taskId, taskName, projectId, projectName, start, elapsedSeconds`. `today` moves to `ReportDocument` with the `today` preset, and the dashboard to a shared DTO.
 
 ### TASK-401: Exporter registry and flags
+
 - **Goal:** `--format`, `--variant`, `-o` and `--lang` on `report`. The `report export` and `report tree` subcommands removed (`--tree` too, because `table` is the default). A format → exporter map with a declaration: group, supported variants, binary or not, locale-dependent or not.
 - **Scope:** `parser/tier3_subsystems.rs` (`ExportFormat` extended), `exporters/mod.rs`, `report_handler.rs`.
 - **Tests:** parser unit: `--variant full` with `--format md` gives a readable syntax error.
 
 ### TASK-402: JSON and JSONL
+
 - **Goal:** JSON is the serialization of `ReportDocument`. JSONL: the first line is `{"type":"header", schema, range, filters, totals}`, then `{"type":"entry", ...}` lines.
 - **Tests:** golden files. Round-trip: deserializing the JSON yields a `ReportDocument` equal to the input.
 
 ### TASK-403: CSV
+
 - **Problem:** F-16.
 - **Goal:** `summary` has one row per task/subtask with IDs, `full` has one row per entry with ID, note and amount. The table is flat: one header row, project and task names repeated in every row, local date and UTC timestamps in separate columns, numbers with a decimal point and no thousands separators. BI tools read such a file without transformation. Options `--csv-delimiter ';'` and `--bom` for Excel. No BOM by default, with a hint in the help on Windows. Formula protection stays.
 - **Scope:** `exporters/csv.rs`, `exporters/constants.rs`.
 - **Tests:** golden. Polish characters with BOM. Formulas (`=SUM(...)` in a note gets a `'` prefix).
 
 ### TASK-404: XML + XSD v2
+
 - **Goal:** a new XSD in `schemas/xml/report/v2/` with a `variant` attribute. `report schema` returns v2 by default. XML v1 export disappears from the CLI; `schemas/xml/report/v1/report.xsd` stays only for the browser until R8.
 - **Tests:** validation of the generated XML against XSD v2 for both variants.
 
 ### TASK-405: XLSX
+
 - **Goal:** `summary` is a "Summary" sheet with a table and a pie chart of project shares. `full` adds "Entries" (table with autofilter) and "Days" (bar chart). Time in numeric cells with the `[h]:mm` format.
 - **Scope:** `exporters/xlsx.rs` (rust_xlsxwriter supports charts natively).
 - **Tests:** unit: reading the ZIP structure (sheet names, row count). Manual: opening in Excel and LibreOffice.
 
 ### TASK-406: ODS
+
 - **Goal:** the same sheets as XLSX in both variants (`full`: "Summary" + "Entries" + "Days"), without charts. Time as a time value with an hours format, amounts as currency cells.
 - **Scope:** `exporters/ods.rs`.
 
 ### TASK-407: TOML (cut: D2, 2026-11-14)
+
 - **Goal:** `[report]`, `[[projects]]`, `[[projects.tasks]]`, `[[entries]]`. No `null`, so optional fields are omitted.
 - **Dependencies:** D2. New dependency: the `toml` crate.
 
 ### TASK-408: Schema publication
+
 - **Goal:** `oxy report schema --format json` emits a JSON Schema for `ReportDocument` v2 (generated, e.g. by `schemars`), and `--format xml` emits the XSD.
 - **Dependencies:** the choice of schema generator (consistent with phase 21: "Generated Contracts").
 
 ### TASK-409: Cross-format consistency test
+
 - **Goal:** for one fixture every data format (except binary ones, for which the XML inside the ZIP is read) yields the same `totals.seconds`, entry count and per-project totals.
 - **Scope:** `src-tauri/tests/integration/cli/subsystems/`.
 
 ### TASK-510: Rust translator on the shared dictionaries
+
 - **Problem:** F-21. Rust has no access to translations, and CLI texts are only in English in `constants.rs`.
 - **Goal:** a module (name decided at implementation, outside `cli/` so Tauri commands can use it too) embeds `report.json` and `cli.json` with `include_str!`. It exposes `translate(locale, key, args)` with a `locale → en` fallback and placeholders compatible with `translator.ts`.
 - **Scope:** a new module in `src-tauri/src/`; `Cargo.toml` without new dependencies (`serde_json` is already there).
@@ -416,50 +464,61 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** `translate("pl", "report.Title", …)` returns the text from `report.json`. No second copy of translations in Rust.
 
 ### TASK-511: 10-locale completeness for keys used in Rust
+
 - **Goal:** a test that collects every key used in Rust (e.g. constants from a keys module) and checks that it exists in all 10 locales of the dictionary and is registered in `src/common/i18n/keys/<domain>.ts`.
 - **Scope:** `src-tauri/tests/architecture/` or `tests/architecture/` (wherever both sources are easier to read).
 - **Acceptance:** removing a key from one locale fails the test with the key and locale name.
 
 ### TASK-501: Shared report layout and charts
+
 - **Goal:** the section structure of a human report: header with range and zone, KPIs (time, entry count, amounts), project→task table, share chart, per-day chart, footer with the generator version. An SVG generator without external dependencies (bars, ring) uses color tokens defined in one place.
 - **Scope:** a new submodule in `cli/exporters/`. Every label comes from the `report` domain through the translator (TASK-510). New keys go into all 10 locales. Dates, numbers and amounts are formatted per locale (decimal separator, date format, currency symbol).
 - **Dependencies:** TASK-510, TASK-511.
 - **Tests:** golden for `en` and `pl` (different text length, decimal comma); for the other locales a smoke test that the report renders and contains no raw keys instead of text.
 
 ### TASK-502: Markdown
+
 - **Goal:** a GFM table, text bars (`█░`) in the table and a Mermaid `pie` / `xychart-beta` block (with a `--no-mermaid` switch). The format can be pasted into AI tools, PRs and wikis.
 - **Tests:** golden.
 
 ### TASK-503: Print-ready HTML
+
 - **Goal:** light theme by default and `prefers-color-scheme` for dark, `@media print` (page breaks, no background), inline SVG. Colors as CSS variables in the template, not in application components.
 - **Scope:** `exporters/html.rs`, `exporters/constants.rs:41-218`.
 
 ### TASK-504: DOCX
+
 - **Goal:** header, KPI table, project table with indented tasks, chart as an image (D4), footer with page number.
 - **Dependencies:** a new dependency (e.g. `docx-rs`) to be approved. D4.
 - **Tests:** unit: `word/document.xml` structure (sections, table row count). Manual: Word and LibreOffice.
 
 ### TASK-505: ODT (conditional)
+
 - **Goal:** the DOCX counterpart. There is no mature crate, so ODT is assembled from an XML template in a ZIP.
 - **Dependencies:** D1. Possible `zip` dependency (already used indirectly by spreadsheet-ods).
 
 ### TASK-506: `--entries` and `--no-notes`
+
 - **Goal:** human formats can include an entries table (date, local times, task, duration, note). `--no-notes` removes notes from every format, for example for a report sent to a client.
 
 ### TASK-601: Table renderer and duration format
+
 - **Problem:** F-11, F-12.
 - **Goal:** one human `format_duration`, aligned tables (width computed for Unicode), decorations only in a TTY. Local date and time with the zone in the header.
 - **Scope:** `cli/formatters/`, list handlers.
 
 ### TASK-602: Flow messages
+
 - **Goal:** `▶ Code review (Client ACME) — start 14:02`, `■ Code review — 1h 05m (today in total 4h 50m)`. `status` shows name, project and time. Short IDs everywhere (8 characters); the resolver already accepts them (`find_prefix_id`).
 - **Scope:** `shared/output.rs`, `handlers/constants.rs:133-137`, `flow_handler.rs`.
 
 ### TASK-603: Lists and help
+
 - **Goal:** `project ls` shows rate and currency instead of the color. Help has examples (`after_help`), the export description lists all formats, and global flags have their own heading (`help_heading`).
 - **Scope:** `parser/*`, `project_handler.rs`.
 
 ### TASK-701: No silent database creation, reads without writes
+
 - **Problem:** F-22.
 - **Goal:** per AD-13. An explicit `--db` to a missing file gives `STO_SQLITE_INIT`, exit 3 and a message with the path. Read commands perform no writes (schema initialization, migrations, config changes). When the database schema is older than the binary requires, a read command fails with a request to run the application or a write command, instead of migrating silently.
 - **Scope:** `repositories/shared/mod.rs::establish_connection`, repository constructors (where schema initialization happens, decided at implementation), `persistence/shared.rs:17-30`, `src-tauri/src/bin/oxy.rs:23-53`.
@@ -469,6 +528,7 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** no read test changes the checksum of the database file.
 
 ### TASK-702: Strict filter matching in machine mode
+
 - **Problem:** F-23.
 - **Goal:** with `--machine` (and with an `--exact` flag in human mode) `-p/-t` accept only a full ID, a unique ID prefix of at least 8 characters, or an exact name. No fragment matching and no `ends_with`. Interactive mode stays as convenient as today.
 - **Scope:** `resolver/entity_resolver.rs:173-329`.
@@ -476,35 +536,43 @@ Every phase ends with a review subphase and a phase gate per `development_workfl
 - **Acceptance:** adding a project with a similar name changes the result of no `--machine` call that uses an ID.
 
 ### TASK-703: Empty period
+
 - **Goal:** a period without entries gives exit 0 and a valid, empty document in every format: CSV with only the header, JSON/XML/TOML with empty arrays and zeros in `totals`, XLSX/ODS with headers, human reports with a translated "no data" message. Never text instead of a file in a data format.
 - **Tests:** an empty-period golden for every format.
 
 ### TASK-704: Determinism and `contentHash`
+
 - **Goal:** the same request on the same data gives identical bytes, except `generatedAt`. The document gets `meta.contentHash` (SHA-256 of the canonical form of the data without `generatedAt`); in JSONL it is in the header line. `report -o file --json` prints metadata on stdout: `{ path, format, variant, schemaVersion, range, entryCount, totalSeconds, contentHash }`. A job can skip delivery when the hash has not changed.
 - **Scope:** `engine::reports` (hash computed from the model), `report_handler.rs`. Possible new dependency `sha2`.
 - **Tests:** integration: two calls give the same bytes after zeroing `generatedAt`. Editing one entry changes the hash.
 
 ### TASK-705: Predictable file names
+
 - **Goal:** `--output-dir DIR` writes a file named `oxy-report_<from>_<to>_<variant>.<ext>` (local dates, no colons, safe on Windows). `-o` stays for full control.
 - **Tests:** unit tests of the name generator (single-day range, zone with an offset, characters forbidden on Windows).
 
 ### TASK-706: Pipeline documentation
+
 - **Goal:** a section in `docs/manifesto/CLI.md` (and its wiki counterpart) describing: exit codes, stdout/stderr purity, recommended flags (`--machine`, `--tz`, presets or absolute `--from/--to`, filters by ID), the CSV column glossary, fetching schemas, `contentHash`. Example invocations: cron + bash, Task Scheduler + PowerShell, a generic CI step. No ready-made integrations.
 
 ### TASK-801/802: Export in the browser
+
 - **Goal:** plugins in `src/plugins/exporters/` accept `ReportDocument` instead of `ExportPayload`. Missing formats are built or explicitly marked as unavailable in the browser (D7). XML moves to XSD v2, and the v1 copy in `reportXmlSchema.ts` and `schemas/xml/report/v1/` goes away.
 
 ### TASK-901: Localized terminal output
+
 - **Goal:** human-facing texts from `handlers/constants.rs` and `formatters/constants.rs` move to the `cli` domain (10 locales). Constants in Rust remain only as keys. Texts in `--json` do not change.
 - **Dependencies:** TASK-510, TASK-601, TASK-602.
 - **Tests:** a test that stdout in `--json` is identical for `--lang pl` and `--lang en`; terminal golden for `en` and `pl`.
 
 ### TASK-902: A real user layer in errors
+
 - **Problem:** F-21.
 - **Goal:** `LocalizedUserMessage.message/suggestion/remediation` come from translations. `technical` and `code` stay in English. The layer is also returned in machine mode when `--lang` is given (an AI can show the message to the user). The `cli_machine_locale` key is merged into `cli_locale` or removed, because today it changes nothing.
 - **Scope:** `error/cli_error.rs:195-260`, `error/envelope.rs`, `handlers/config_handler.rs`, `shared/validation.rs`, `docs/manifesto/CLI.md`.
 
 ### TASK-903: clap help
+
 - **Goal:** decide and implement: either help stays in English (simpler, consistent with CLI tool conventions), or it is built dynamically from translations (clap `Command` instead of derive macros only).
 - **Recommendation:** help in English, examples in `after_help` also in English. Translate results and errors, not syntax.
 
