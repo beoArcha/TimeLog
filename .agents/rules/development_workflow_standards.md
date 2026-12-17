@@ -43,10 +43,12 @@ Use this single-agent phase-gate process when:
 ### 2.2. Implementation Plan
 
 - Write the plan as a Markdown document (e.g. `phase_X_implementation_plan.md`) adhering to the 10-section structure in `documentation_standards.md` and get it approved before implementation.
+- For a roadmap phase, the plan's task register is the phase file in `docs/task_list/` (`documentation_standards.md` section 4.4). Create or update it as part of the plan.
 - **Phase Structure:**
   - **Phases (`Phase X`):** Complete, vertical slices producing working, compilable, and tested code, ending with a mandatory Phase Gate.
-  - **Subphases (`Subphase X.Y`):** Atomic, logical code tasks inside an approved phase. Execution moves between subphases automatically without prompting the user.
+  - **Subphases (`Subphase X.Y`):** Atomic, logical code tasks inside an approved phase. Execution moves between subphases automatically without prompting the user. In a roadmap phase each subphase is a task card in `docs/task_list/phase-<N>.md`.
   - **Mandatory Final Reviewer Subphase (`Subphase X.Review`):** The last subphase in every production phase is a formal quality & architecture review auditing touched code.
+  - **Manual Verification Card (`P<N>-90`):** A roadmap phase ends with an agent-run manual verification card after the reviewer subphase (section 2.5, `testing_standards.md` section 13).
 - Verification can be consolidated into a **Unified Verification Gate**: automated and manual tests run concurrently. While long-running automated suites execute in the background, the agent uses the waiting time to perform manual runtime checks. If an issue is found, fix it cleanly and resume testing; re-running tests is scoped pragmatically based on the fix impact.
 - Split responsibilities explicitly: the AI writes code, tests, lint and typecheck fixes; the user verifies visuals, window behavior and business sign-off.
 - End the plan with a **Verification Plan**: the exact automated commands and manual checks.
@@ -86,6 +88,8 @@ Automated and manual verifications form a single collaborative quality gate:
 - **Concurrent Execution**: Launch background automated test suites (`bun run test`, `cargo test`, linters), and during the execution waiting time, immediately proceed with agent-executed manual runtime checks (CLI exit codes, real database state, error envelopes).
 - **Pragmatic Defect Remediation**: If manual or automated checks reveal a defect, fix it cleanly in place and continue verification. Re-running the full suite is required only if the fix touches cross-cutting boundaries or contracts; otherwise, run targeted regression checks.
 
+For a roadmap phase, the manual part of this gate is the `P<N>-90` card: the agent runs the phase's user flows for real (MCP browser tools, the compiled `oxy` binary, real SQLite files), records evidence in `docs/reviews/phase-<N>-gate-<yyyy-mm>/`, and lists what the user still has to check by eye. The phase is not done until that card is done.
+
 Full verification suite:
 - `bun run test:smoke`, `bun run test`, `bun run typecheck`, `bun run lint`
 - `bun run test:rust`, `bun run lint:rust`, `bun run fmt:rust:check`, `bun run test:arch:rust`
@@ -94,7 +98,7 @@ Full verification suite:
 
 ### 2.6. Sign-off
 
-- Update `docs/manifesto/MASTERMAP.md` and other affected documentation.
+- Update `docs/task_list/` (Index row and `Done:` line per card) and `docs/manifesto/MASTERMAP.md` when a phase starts or closes, plus other affected documentation.
 - Present the final summary, including anything skipped or failing.
 
 ### 2.7. Git Commits and Pull Request History

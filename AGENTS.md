@@ -16,7 +16,7 @@ This file is the single entry point. Detailed, topic-specific rules live in `.ag
 | [`.agents/rules/documentation_standards.md`](.agents/rules/documentation_standards.md) | Analytical artifacts, implementation plans, manifesto, multilingual wiki, AI humanizer |
 | [`.agents/rules/project_metadata_standards.md`](.agents/rules/project_metadata_standards.md) | Canonical naming, Single Source of Truth (`metadata.json`), author attribution, version sync |
 
-Architecture background for humans and agents: [`docs/manifesto/ENGINEERING.md`](docs/manifesto/ENGINEERING.md). Naming and product identity: [`docs/manifesto/NAMING.md`](docs/manifesto/NAMING.md). Roadmap and status: [`docs/manifesto/MASTERMAP.md`](docs/manifesto/MASTERMAP.md). CLI contract: [`docs/manifesto/CLI.md`](docs/manifesto/CLI.md). UI and UX principles: [`docs/manifesto/USERINTERFACE.md`](docs/manifesto/USERINTERFACE.md), [`docs/manifesto/USEREXPERIENCE.md`](docs/manifesto/USEREXPERIENCE.md).
+Architecture background for humans and agents: [`docs/manifesto/ENGINEERING.md`](docs/manifesto/ENGINEERING.md). Naming and product identity: [`docs/manifesto/NAMING.md`](docs/manifesto/NAMING.md). Roadmap: [`docs/manifesto/MASTERMAP.md`](docs/manifesto/MASTERMAP.md). Task cards and status per phase: [`docs/task_list/`](docs/task_list/README.md). CLI contract: [`docs/manifesto/CLI.md`](docs/manifesto/CLI.md). UI and UX principles: [`docs/manifesto/USERINTERFACE.md`](docs/manifesto/USERINTERFACE.md), [`docs/manifesto/USEREXPERIENCE.md`](docs/manifesto/USEREXPERIENCE.md).
 
 When two documents disagree, this precedence applies: `AGENTS.md` → `.agents/rules/*` → `docs/manifesto/ENGINEERING.md` → other docs. Report the conflict to the user instead of silently picking one.
 
@@ -146,7 +146,7 @@ When to use:
 
 ### Multi-phase tasks
 
-Large features and roadmap phases follow the phase-gate process in [`development_workflow_standards.md`](.agents/rules/development_workflow_standards.md): implementation plan first, autonomous work within an approved phase, then stop and request review before the next phase.
+Large features and roadmap phases follow the phase-gate process in [`development_workflow_standards.md`](.agents/rules/development_workflow_standards.md): implementation plan first, autonomous work within an approved phase, then stop and request review before the next phase. Roadmap phases are executed from task cards in [`docs/task_list/`](docs/task_list/README.md): one file per phase, lettered groups (areas, not hierarchy), a dependency schema at the end, and a closing `P<N>-90` card where an agent verifies the phase gate by hand.
 
 ### Refactoring scope
 
@@ -166,6 +166,7 @@ Update documentation in the same change when you:
 | Architecture, layers, contracts | `docs/manifesto/ENGINEERING.md`, and `AGENTS.md` if a rule changes |
 | Naming and product identity | `docs/manifesto/NAMING.md`, `metadata.json` |
 | Roadmap phase completed or started | `docs/manifesto/MASTERMAP.md` (Strategic roadmap/plan only; NEVER use as a changelog) |
+| Task card started, delivered or added | `docs/task_list/phase-<N>.md` and the Index in `docs/task_list/README.md`, in the same PR as the work |
 | Feature, bug fix, or version delivered | `CHANGELOG.md` (Keep a Changelog format with version suffixes: `Added in X.Y.Z`, `Changed in X.Y.Z`, `Fixed in X.Y.Z`, `Removed in X.Y.Z`) |
 | CLI command, flag, error code or exit code | `docs/manifesto/CLI.md` |
 | Setup, scripts, features list | `README.md` |
