@@ -35,11 +35,15 @@ jobs:
           filters: |
             documentation:
               - 'docs/**'
+              - 'docs/task_list/**'
               - '.agents/**'
+              - 'AGENTS.md'
+              - 'CLAUDE.md'
               - '*.md'
               - '**/*.md'
               - '.markdownlint*'
               - 'scripts/validate-docs.js'
+              - 'scripts/docs-contract.js'
             frontend:
               - 'src/**'
               - 'tests/unit/**'
