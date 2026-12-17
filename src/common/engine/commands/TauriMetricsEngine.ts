@@ -1,5 +1,7 @@
 import { invoke } from '@tauri-apps/api/core';
-import { IMetricsEngine, EngineComputedMetrics, ElapsedRangeFilter, RangeMetricsResult } from '../IEngine';
+import { IMetricsEngine, ElapsedRangeFilter } from '../IEngine';
+import { EngineComputedMetrics } from '@bindings/EngineComputedMetrics';
+import { RangeMetricsResult } from '@bindings/RangeMetricsResult';
 import { ProjectStatistics } from '@bindings/ProjectStatistics';
 import { ErrorHandler, TauriInteropException } from '@common/exceptions';
 
