@@ -16,7 +16,7 @@ its items stay in `MASTERMAP.md`. DONE and TODO count the cards of each file (TO
 | Phase | Name | Program | Status | DONE | TODO |
 | --- | --- | --- | --- | --- | --- |
 | 19–22 | CLI correctness, report model, machine contract, exporters v2 | v1.16 | done or closed | — | — |
-| 23 | Correct Data & Safety | Stabilization & Flow | in progress (now) | 13 | 22 |
+| 23 | Correct Data & Safety | Stabilization & Flow | in progress (now) | 20 | 15 |
 | 24 | Reports Flow & Exporter Correctness | Stabilization & Flow | planned, no cards yet | — | — |
 | 25 | Time Tracking Flow: Timer, Tasks & Logs | Stabilization & Flow | planned, no cards yet | — | — |
 | 26 | CLI Machine Contract Hardening | Stabilization & Flow | planned, no cards yet | — | — |
@@ -113,7 +113,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | FLOW-04 | G | Alt+digit follows the visible tabs | Small | — | TODO |
 | FLOW-03 | G | Keyboard-operable sidebar | Medium | — | TODO |
 | P23-04 | H | Codacy configured for this repository | Small | — | DONE |
-| P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | IN PROGRESS (owner applies the ruleset) |
+| P23-05 | H | `main` accepts changes only through a green PR | User | P23-04 | DONE |
 | P23-06 | H | Bindings drift check and one local `verify` command | Small | — | DONE |
 | P23-07 | H | One verification ladder for PR, `main` and release | Medium | P23-06 | DONE |
 | P23-08 | H | Releases tagged from `main` | Medium | P23-07 | DONE |

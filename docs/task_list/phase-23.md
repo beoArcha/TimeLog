@@ -419,6 +419,7 @@ CI on Linux on demand only.
   place, auto-merge becomes usable; the workflow rule says how agents use it.
 - **Acceptance:** a direct push to `main` is rejected; a PR with a failing gate cannot be merged or auto-merged; an
   auto-merge set on a PR merges after the gate turns green; the applied ruleset matches the committed JSON.
+- **Done:** #173 (ruleset applied 2026-12-17 as id 29847935; direct push rejected with GH013, failing gate blocked in #175)
 
 ### P23-06 — Bindings drift check and one local `verify` command
 
