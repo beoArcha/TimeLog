@@ -41,12 +41,12 @@ Consume the narrowest context that provides what you need.
 ## 4. Live Elapsed Time
 
 - Display elapsed time only through `useLiveTaskElapsed` / `useLiveProjectElapsed` (`src/common/hooks/useLiveTaskElapsed.ts`).
-- Never write `setInterval` tickers in components. *(enforced: `timer-live-calculation.arch.test.ts`)*
+- Never write `setInterval` tickers in components. *(enforced: `timer-live-calculation.suite.ts`)*
 
 ## 5. Design System
 
 - Primitives live in `src/components/ui/` (`Button`, `Input`, `Label`, `Select`, `Checkbox`, `Card`, `Table`, `Tabs`, `SearchInput`, ...). Composites live in `src/components/` (`StatCard`, `CollapsibleCard`, `ConfirmDialog`, `PromptDialog`, `SegmentedControl`, `EmptyState`, `DataTable`).
-- Raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<label>` are allowed only inside `src/components/ui/`. *(enforced: `no-raw-html-primitives.arch.test.ts` + ESLint `no-restricted-syntax`)*
+- Raw `<button>`, `<input>`, `<select>`, `<textarea>`, `<table>`, `<thead>`, `<tbody>`, `<tr>`, `<th>`, `<td>`, `<label>` are allowed only inside `src/components/ui/`. *(enforced: `no-raw-html-primitives.suite.ts` + ESLint `no-restricted-syntax`)*
 - **Button with Icon Standardization**: Use the `Button` component with `icon` / `iconPlacement` props rather than manually assembling icons, spans, and classes inside buttons.
 - **No Raw HTML Clickable Containers**: Never use a raw `<div onClick>` or another non-semantic clickable container for selectable cards (e.g. radio cards, language selectors). Prefer native radio inputs or an existing accessible radio-group primitive.
   - A custom radio-card composite must expose correct `radiogroup` and `radio` semantics, including `aria-checked`, accessible labels and the selected state.
@@ -62,7 +62,7 @@ Consume the narrowest context that provides what you need.
 
 - Presentation belongs to CSS. Components never calculate spacing, margins, paddings, typography or icon sizes; `TextAndIconSize` changes only CSS design tokens.
 - Use semantic tokens (`bg-card`, `bg-background`, `border-border`, `text-foreground`, `text-card-foreground`, `text-muted-foreground`) or CSS variables (`var(--spacing-card)`). No hardcoded hex values or arbitrary color classes (`bg-[#FCFAF8]`).
-- Never branch on the theme in components (`resolvedTheme === 'light' ? …`) and never prop-drill `theme` or style maps. *(enforced: `no-inline-theme-ternaries.arch.test.ts`, empty allowlist)*
+- Never branch on the theme in components (`resolvedTheme === 'light' ? …`) and never prop-drill `theme` or style maps. *(enforced: `no-inline-theme-ternaries.suite.ts`, empty allowlist)*
 - When JS needs theme values (charts, canvas), use `useThemeTokens()` from `src/styles/useThemeTokens.ts`.
 - Themes are registered and applied through `ThemeRegistry` (`src/styles/themeRegistry.ts`), which sets `data-theme` on `document.documentElement`. Adding a theme never requires changing components.
 

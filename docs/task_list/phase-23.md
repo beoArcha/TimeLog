@@ -63,6 +63,7 @@ end of this file.
 - **Acceptance:** `bun x vitest run tests/architecture` passes ten times in a row, and three times with
   `cargo build` running next to it; the time of the run is recorded in the PR.
 - **Closes:** [ARCH-01](../reviews/architecture-tests-2026-12/README.md#arch-01-p1-the-typescript-suite-is-flaky-every-spec-rebuilds-the-whole-graph)
+- **Done:** #171
 
 ### P23-02 — LOC limits enforced by an architecture test, with per-file downgrades
 

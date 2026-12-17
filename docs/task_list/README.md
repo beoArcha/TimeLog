@@ -99,7 +99,7 @@ cards that merely share a file are serialized by the dependency schema of the ph
 | --- | --- | --- | --- | --- | --- |
 | FLOW-29 | A | Stale layout spec; browser e2e specs follow the runtime | Small | — | DONE |
 | CLIX-50 | A | Local Vitest passes under parallel cargo load | Small | — | DONE |
-| P23-01 | A | Architecture suite builds the graph once | Small | — | TODO |
+| P23-01 | A | Architecture suite builds the graph once | Small | — | DONE |
 | P23-02 | A | LOC limits enforced by an architecture test, with per-file downgrades | Medium | P23-03 | TODO |
 | FLOW-05 | B | Report multi-project scope and sidebar multi-select | Medium | — | DONE |
 | FLOW-01 | B | Report periods in the user's timezone | Medium | — | DONE |
