@@ -181,16 +181,19 @@ export class TestGovernanceRule implements ArchitectureRule<TestGovernanceOption
 
     if (
       normalizedPath.includes('/tests/architecture/rules/') ||
-      normalizedPath.includes('/tests/architecture/specs/test-governance')
+      normalizedPath.includes('/tests/architecture/specs/architecture.arch.test')
     ) {
       return false;
     }
 
+    // *.suite.ts modules register describe/it blocks for architecture.arch.test.ts,
+    // so their test titles are governed here even though Vitest does not collect them directly.
     return (
       normalizedPath.endsWith('.test.ts') ||
       normalizedPath.endsWith('.test.tsx') ||
       normalizedPath.endsWith('.spec.ts') ||
-      normalizedPath.endsWith('.spec.tsx')
+      normalizedPath.endsWith('.spec.tsx') ||
+      normalizedPath.endsWith('.suite.ts')
     );
   }
 }

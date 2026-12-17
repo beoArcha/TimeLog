@@ -29,7 +29,7 @@ Rust tests live in the tier directories above, not in ad-hoc `#[cfg(test)]` modu
 
 - `describe`: the exact name of the unit under test (`describe('TaskItem', ...)`).
 - `it`: `it('should <expected outcome> when <action or condition>')`.
-- Forbidden: vague names (`it('works')`, `it('renders properly')`, `it('test 1')`) and snake_case titles. *(enforced: `test-governance.arch.test.ts`)*
+- Forbidden: vague names (`it('works')`, `it('renders properly')`, `it('test 1')`) and snake_case titles. *(enforced: `test-governance.suite.ts`)*
 
 ### 2.2. Structure
 
